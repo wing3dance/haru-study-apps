@@ -292,6 +292,66 @@
       .q-why.show { display: block; }
       .quiz-score { font-weight: 800; font-size: 1.05rem; margin: 4px 2px 0; }
 
+      /* ---------- historical photos ---------- */
+      .photo-thumb {
+        display: inline-flex; flex-direction: column; gap: 3px; padding: 0;
+        border: 0; background: transparent; color: var(--muted); cursor: zoom-in;
+        font: inherit; text-align: left; vertical-align: top;
+      }
+      .photo-thumb img {
+        display: block; width: 104px; height: 78px; object-fit: cover;
+        border-radius: 12px; border: 2px solid var(--line); background: var(--card-soft);
+      }
+      .photo-thumb .photo-credit {
+        display: block; max-width: 104px; font-size: 0.62rem; line-height: 1.25;
+        font-weight: 600; overflow-wrap: anywhere;
+      }
+      .photo-thumb:focus-visible, .photo-close:focus-visible {
+        outline: 3px solid var(--accent); outline-offset: 3px;
+      }
+      .tcard .photo-thumb { align-self: center; flex: 0 0 auto; margin: 8px 4px 8px 0; }
+      .step .photo-thumb, .bank-card .photo-thumb { margin-top: 10px; }
+      .step .photo-thumb img, .bank-card .photo-thumb img { width: 132px; height: 92px; }
+      .step .photo-thumb .photo-credit, .bank-card .photo-thumb .photo-credit { max-width: 132px; }
+      .person-card { display: flex; align-items: center; gap: 10px; }
+      .person-card .photo-thumb img { width: 58px; height: 72px; }
+      .person-card .photo-thumb .photo-credit { max-width: 58px; }
+      .person-pick {
+        flex: 1 1 auto; min-width: 0; border: 0; background: transparent; color: inherit;
+        font: inherit; font-weight: 800; text-align: left; padding: 4px 0; cursor: pointer;
+      }
+      .person-pick:disabled { cursor: default; }
+      .photo-quiz-img {
+        display: block; width: min(100%, 560px); max-height: 360px; object-fit: contain;
+        margin: 0 auto 8px; border-radius: 14px; border: 2px solid var(--line);
+        background: var(--card-soft);
+      }
+      .photo-quiz-credit { color: var(--muted); font-size: 0.72rem; text-align: center; margin: 0 0 14px; }
+      .photo-overlay {
+        position: fixed; inset: 0; z-index: 10000; display: none;
+        align-items: center; justify-content: center; padding: 18px;
+        background: rgba(10, 18, 28, 0.82);
+      }
+      .photo-overlay.show { display: flex; }
+      .photo-dialog {
+        width: min(920px, 100%); max-height: calc(100vh - 36px); overflow: auto;
+        background: var(--card); color: var(--ink); border-radius: 20px;
+        padding: 18px; box-shadow: 0 18px 50px rgba(0,0,0,.45);
+      }
+      .photo-dialog h2 { margin: 0 48px 10px 0; font-size: 1.25rem; }
+      .photo-dialog img {
+        display: block; width: 100%; max-height: 68vh; object-fit: contain;
+        border-radius: 14px; background: var(--card-soft);
+      }
+      .photo-caption { font-weight: 700; margin: 12px 0 6px; }
+      .photo-source { color: var(--muted); font-size: 0.78rem; margin: 0; overflow-wrap: anywhere; }
+      .photo-source a { color: var(--accent); }
+      .photo-close {
+        float: right; min-width: 48px; min-height: 48px; border-radius: 999px;
+        border: 2.5px solid var(--line); background: var(--card-soft); color: var(--ink);
+        font-size: 1.25rem; font-weight: 800; cursor: pointer;
+      }
+
       .recap {
         margin-top: 36px; background: var(--card); border: 2.5px solid var(--line);
         border-radius: 16px; box-shadow: var(--shadow); padding: 16px 18px;
@@ -308,6 +368,13 @@
         .tcard .moves { flex-basis: 46px; }
         .match-grid { grid-template-columns: 1fr 1.15fr; gap: 9px; }
         .mcard { padding: 9px 11px; }
+        .tcard .photo-thumb img { width: 72px; height: 62px; }
+        .tcard .photo-thumb .photo-credit { max-width: 72px; }
+        .person-card { gap: 7px; }
+        .person-card .photo-thumb img { width: 46px; height: 58px; }
+        .person-card .photo-thumb .photo-credit { max-width: 46px; }
+        .photo-overlay { padding: 10px; }
+        .photo-dialog { max-height: calc(100vh - 20px); padding: 14px; }
       }
     </style>
   
@@ -357,6 +424,7 @@
         <p class="howto">
           カードの<b>左のはし（≡）をつかんで上下にドラッグ</b>するか、右の<b>▲▼ボタン</b>で動かして、古い順（上）から新しい順（下）に並べよう。
           年号は隠れているよ。並べ終わったら「こたえ合わせ」を押そう。正しい位置のカードには年号が表示されるよ。
+          写真があるカードは、写真をタップすると大きく見られるよ。
         </p>
         <div class="chips" id="set-chips" role="group" aria-label="時代セットの選択"></div>
         <div class="legend" aria-hidden="true">
@@ -372,6 +440,7 @@
           <button class="btn btn-sub" id="timeline-shuffle">シャッフルしてやり直す</button>
         </div>
         <div class="quiz" id="quiz-timeline"></div>
+        <div class="quiz" id="photo-quiz"></div>
       </section>
 
       <!-- ============ 2. 因果の流れ ============ -->
@@ -380,6 +449,7 @@
         <p class="howto">
           下のカードを<b>タップして選んでから</b>、流れの中の<b>空いている場所をタップ</b>すると、カードが入るよ。
           入れたカードをもう一度タップすると、下に戻るよ。各ステップの<b>「なぜ？」ボタン</b>を押すと、理由が一言で表示されるよ。
+          写真をタップすると、その出来事の写真や資料を大きく見られるよ。
         </p>
         <div class="chips" id="flow-chips" role="group" aria-label="流れの選択"></div>
         <h2 class="flow-title" id="flow-title"></h2>
@@ -400,6 +470,7 @@
         <p class="howto">
           左の<b>人物カードをタップ</b>してから、右の<b>出来事カードをタップ</b>すると、ペアかどうかが分かるよ。
           正しいペアは緑色になって、その人物の説明が下に表示されるよ。
+          肖像写真をタップすると大きく見られるよ。
         </p>
         <div class="chips" id="match-chips" role="group" aria-label="ラウンドの選択"></div>
         <div class="match-grid">
@@ -431,6 +502,16 @@
       </section>
     </main>
 
+    <div class="photo-overlay" id="photo-overlay" aria-hidden="true">
+      <div class="photo-dialog" role="dialog" aria-modal="true" aria-labelledby="photo-title">
+        <button class="photo-close" id="photo-close" type="button" aria-label="写真を閉じる">×</button>
+        <h2 id="photo-title"></h2>
+        <img id="photo-large" alt="">
+        <p class="photo-caption" id="photo-caption"></p>
+        <p class="photo-source" id="photo-source"></p>
+      </div>
+    </div>
+
     <script>
       "use strict";
 
@@ -447,6 +528,164 @@
         if (cls) e.className = cls;
         if (text != null) e.textContent = text;
         return e;
+      }
+
+      /* ================= historical photos =================
+         Wikimedia Commonsでパブリックドメインを確認した画像だけを使う。
+         画像ファイルはリポジトリに入れず、WikimediaのサムネイルURLを直接表示する。 */
+      var PHOTOS = {
+        iwakura: {
+          title: "岩倉使節団の中心メンバー（1872年）",
+          caption: "岩倉具視を中心に、木戸孝允・山口尚芳・伊藤博文・大久保利通らが写っているよ。欧米を見て、日本の近代化の手本を学んだ使節団だね。",
+          alt: "岩倉使節団の中心メンバー5人の集合写真",
+          credit: "出典：Wikimedia Commons（1872年・PD）",
+          page: "https://commons.wikimedia.org/wiki/File:Iwakura_mission.jpg",
+          thumb: "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/Iwakura_mission.jpg/330px-Iwakura_mission.jpg",
+          large: "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/Iwakura_mission.jpg/960px-Iwakura_mission.jpg"
+        },
+        rokumeikan: {
+          title: "鹿鳴館（1883年完成）",
+          caption: "外国との条約改正を目指し、欧米の文化を取り入れる欧化政策のシンボルになった建物だよ。",
+          alt: "鹿鳴館の正面を写した古い写真",
+          credit: "出典：Rijksmuseum／Wikimedia Commons（PD）",
+          page: "https://commons.wikimedia.org/wiki/File:Tokyo-Rokumeikan-zenmen-no-kei-1883-1900.png",
+          thumb: "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/Tokyo-Rokumeikan-zenmen-no-kei-1883-1900.png/330px-Tokyo-Rokumeikan-zenmen-no-kei-1883-1900.png",
+          large: "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/Tokyo-Rokumeikan-zenmen-no-kei-1883-1900.png/960px-Tokyo-Rokumeikan-zenmen-no-kei-1883-1900.png"
+        },
+        normanton: {
+          title: "ノルマントン号事件の風刺画（1887年）",
+          caption: "沈没する船から逃げるイギリス人船長らを描いたビゴーの風刺画だよ。日本人が裁けなかったことが、領事裁判権の問題を明らかにしたね。",
+          alt: "ノルマントン号事件を描いたビゴーの風刺画",
+          credit: "出典：ビゴー／Wikimedia Commons（PD）",
+          page: "https://commons.wikimedia.org/wiki/File:Normanton_Incident(1886).jpg",
+          thumb: "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Normanton_Incident%281886%29.jpg/330px-Normanton_Incident%281886%29.jpg",
+          large: "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Normanton_Incident%281886%29.jpg/800px-Normanton_Incident%281886%29.jpg"
+        },
+        kome: {
+          title: "米騒動で焼けた鈴木商店（1918年）",
+          caption: "米の買い占めを疑われた神戸の鈴木商店が、米騒動で焼き打ちされたあとの写真だよ。",
+          alt: "米騒動で焼けた神戸の鈴木商店",
+          credit: "出典：『目でみる大正時代 下』／Wikimedia Commons（1918年・PD）",
+          page: "https://commons.wikimedia.org/wiki/File:Suzuki_Shoten_burnt_out.jpg",
+          thumb: "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Suzuki_Shoten_burnt_out.jpg/330px-Suzuki_Shoten_burnt_out.jpg",
+          large: "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Suzuki_Shoten_burnt_out.jpg/960px-Suzuki_Shoten_burnt_out.jpg"
+        },
+        shinsai: {
+          title: "関東大震災直後の被災地（1923年）",
+          caption: "1923年の関東大震災で、東京は大きな被害を受けたよ。この2年後に普通選挙法と治安維持法ができたね。",
+          alt: "関東大震災直後の焼けた被災地",
+          credit: "出典：『図録明治大学百年』／Wikimedia Commons（1923年・PD）",
+          page: "https://commons.wikimedia.org/wiki/File:%E9%96%A2%E6%9D%B1%E5%A4%A7%E9%9C%87%E7%81%BD%E7%9B%B4%E5%BE%8C%E3%81%AE%E6%83%A8%E7%8A%B6.jpg",
+          thumb: "https://upload.wikimedia.org/wikipedia/commons/0/0a/%E9%96%A2%E6%9D%B1%E5%A4%A7%E9%9C%87%E7%81%BD%E7%9B%B4%E5%BE%8C%E3%81%AE%E6%83%A8%E7%8A%B6.jpg",
+          large: "https://upload.wikimedia.org/wikipedia/commons/0/0a/%E9%96%A2%E6%9D%B1%E5%A4%A7%E9%9C%87%E7%81%BD%E7%9B%B4%E5%BE%8C%E3%81%AE%E6%83%A8%E7%8A%B6.jpg"
+        },
+        futsuu: {
+          title: "普通選挙のポスター（1928年）",
+          caption: "1925年の普通選挙法による最初の総選挙は1928年に行われたよ。大阪府のポスターが投票を呼びかけているね。",
+          alt: "1928年の総選挙で大阪府が作った投票呼びかけポスター",
+          credit: "出典：大阪府／Wikimedia Commons（1928年・PD）",
+          page: "https://commons.wikimedia.org/wiki/File:1928_Japanese_General_Election_Poster.JPG",
+          thumb: "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/38/1928_Japanese_General_Election_Poster.JPG/330px-1928_Japanese_General_Election_Poster.JPG",
+          large: "https://upload.wikimedia.org/wikipedia/commons/3/38/1928_Japanese_General_Election_Poster.JPG"
+        },
+        manshu: {
+          title: "満州事変のころの日本軍（1931年）",
+          caption: "1931年の満州事変のあと、奉天近郊にいる日本軍の写真だよ。翌年に満州国がつくられたね。",
+          alt: "1931年に奉天近郊にいる日本軍の兵士たち",
+          credit: "出典：Agence de presse Meurisse／Wikimedia Commons（1931年・PD）",
+          page: "https://commons.wikimedia.org/wiki/File:Japanese_soldiers_near_Mukden,_October_1931.jpg",
+          thumb: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Japanese_soldiers_near_Mukden%2C_October_1931.jpg/330px-Japanese_soldiers_near_Mukden%2C_October_1931.jpg",
+          large: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Japanese_soldiers_near_Mukden%2C_October_1931.jpg/960px-Japanese_soldiers_near_Mukden%2C_October_1931.jpg"
+        },
+        hara: {
+          title: "原敬の肖像",
+          caption: "原敬は爵位を持たない初めての首相で、「平民宰相」とよばれたよ。1918年に本格的な政党内閣を作ったね。",
+          alt: "原敬の肖像写真",
+          credit: "出典：国立国会図書館／Wikimedia Commons（PD）",
+          page: "https://commons.wikimedia.org/wiki/File:Takashi_Hara_formal.jpg",
+          thumb: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Takashi_Hara_formal.jpg/250px-Takashi_Hara_formal.jpg",
+          large: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Takashi_Hara_formal.jpg/500px-Takashi_Hara_formal.jpg"
+        },
+        yoshino: {
+          title: "吉野作造の肖像",
+          caption: "吉野作造は、政治は民衆の幸福のために行うべきだという民本主義を唱えたよ。",
+          alt: "吉野作造の肖像写真",
+          credit: "出典：国立国会図書館／Wikimedia Commons（PD）",
+          page: "https://commons.wikimedia.org/wiki/File:Yoshino_Sakuzo_01.jpg",
+          thumb: "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/Yoshino_Sakuzo_01.jpg/250px-Yoshino_Sakuzo_01.jpg",
+          large: "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/Yoshino_Sakuzo_01.jpg/500px-Yoshino_Sakuzo_01.jpg"
+        }
+      };
+      var photoOverlay = document.getElementById("photo-overlay");
+      var photoClose = document.getElementById("photo-close");
+      var lastPhotoFocus = null;
+
+      function openPhoto(id) {
+        var photo = PHOTOS[id];
+        if (!photo) return;
+        lastPhotoFocus = document.activeElement;
+        document.getElementById("photo-title").textContent = photo.title;
+        var img = document.getElementById("photo-large");
+        img.src = photo.large;
+        img.alt = photo.alt;
+        document.getElementById("photo-caption").textContent = photo.caption;
+        var source = document.getElementById("photo-source");
+        source.innerHTML = "";
+        source.appendChild(document.createTextNode(photo.credit + "　"));
+        var link = el("a", null, "Wikimedia Commonsのファイルページ");
+        link.href = photo.page;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        source.appendChild(link);
+        photoOverlay.classList.add("show");
+        photoOverlay.setAttribute("aria-hidden", "false");
+        photoClose.focus();
+      }
+      function closePhoto() {
+        photoOverlay.classList.remove("show");
+        photoOverlay.setAttribute("aria-hidden", "true");
+        document.getElementById("photo-large").removeAttribute("src");
+        if (lastPhotoFocus && lastPhotoFocus.focus) lastPhotoFocus.focus();
+      }
+      photoClose.addEventListener("click", closePhoto);
+      photoOverlay.addEventListener("click", function (e) {
+        if (e.target === photoOverlay) closePhoto();
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && photoOverlay.classList.contains("show")) closePhoto();
+      });
+
+      function photoThumb(id, asSpan) {
+        var photo = PHOTOS[id];
+        if (!photo) return null;
+        var node = el(asSpan ? "span" : "button", "photo-thumb");
+        if (asSpan) {
+          node.setAttribute("role", "button");
+          node.setAttribute("tabindex", "0");
+        } else {
+          node.type = "button";
+        }
+        node.setAttribute("aria-label", photo.title + "を大きく見る");
+        var img = document.createElement("img");
+        img.src = photo.thumb;
+        img.alt = photo.alt;
+        img.loading = "lazy";
+        img.decoding = "async";
+        node.appendChild(img);
+        node.appendChild(el("span", "photo-credit", photo.credit));
+        node.addEventListener("click", function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          openPhoto(id);
+        });
+        node.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            e.stopPropagation();
+            openPhoto(id);
+          }
+        });
+        return node;
       }
 
       /* ================= tabs ================= */
@@ -562,6 +801,12 @@
           body.appendChild(el("div", "hint", ev.hint));
           card.appendChild(body);
 
+          var eventPhotos = {
+            iwakura: "iwakura", rokumeikan: "rokumeikan", normanton: "normanton",
+            kome: "kome", shinsai: "shinsai", futsuu: "futsuu", "manshu-jihen": "manshu"
+          };
+          if (eventPhotos[id]) card.appendChild(photoThumb(eventPhotos[id], false));
+
           var year = el("div", "year",
             tl.checked && tl.correct[id] ? ev.year + "年" : "？年");
           card.appendChild(year);
@@ -659,11 +904,11 @@
           steps: [
             { text: "1917年 ロシア革命", sub: "世界で初めて社会主義の国が生まれた", given: true,
               why: "日本の政府は「日本でも革命が起きるかもしれない」と心配するようになったよ。" },
-            { text: "1923年 関東大震災", sub: "東京が焼け野原になった",
+            { text: "1923年 関東大震災", sub: "東京が焼け野原になった", photo: "shinsai",
               why: "家や仕事を失った人が増えて、社会が不安定になったよ。" },
             { text: "社会不安が高まる", sub: "人々が「政治に参加させて」と声を上げた",
               why: "労働者や農民が、暮らしを良くすることや政治への参加を求めるようになったよ。" },
-            { text: "1925年 普通選挙法「あめ」", sub: "25歳以上の男子みんなに選挙権",
+            { text: "1925年 普通選挙法「あめ」", sub: "25歳以上の男子みんなに選挙権", photo: "futsuu",
               why: "政府は選挙権をあげて、人々の不満をやわらげようとしたよ。" },
             { text: "1925年 治安維持法「むち」", sub: "国の仕組みを変えようとする動きを取り締まる",
               why: "政府は、革命につながる動きを止めようとしたよ。" }
@@ -688,7 +933,7 @@
               why: "ロシアの皇帝の政治がたおれて、労働者の国が作られたよ。" },
             { text: "1918年 シベリア出兵", sub: "日本がシベリアへ兵士を送った",
               why: "日本はロシア革命に干渉するために、シベリアへ兵士を送ったよ。" },
-            { text: "1918年 米騒動", sub: "米の値上がりに人々が怒った",
+            { text: "1918年 米騒動", sub: "米の値上がりに人々が怒った", photo: "kome",
               why: "シベリア出兵を見越して米が買い占められ、米の値段が上がったよ。" }
           ],
           distractors: [
@@ -703,9 +948,9 @@
           steps: [
             { text: "護憲運動が起きる", sub: "憲法を守り、政党内閣を求める運動", given: true,
               why: "人々は、藩閥（はんばつ）の政治に反対して、政党による内閣を求めたよ。" },
-            { text: "吉野作造が民本主義を唱える", sub: "政治は民衆の幸福のために行うべきだという考え",
+            { text: "吉野作造が民本主義を唱える", sub: "政治は民衆の幸福のために行うべきだという考え", photo: "yoshino",
               why: "吉野作造は、政治の目的は民衆の幸福にあると主張したよ。" },
-            { text: "1918年 原敬が首相になる", sub: "「平民宰相」とよばれた",
+            { text: "1918年 原敬が首相になる", sub: "「平民宰相」とよばれた", photo: "hara",
               why: "原敬は爵位を持たない初めての首相で、本格的な政党内閣を作ったよ。" },
             { text: "民族自決の考えが広まる", sub: "民族は自分たちのことを自分で決めるという考え",
               why: "第一次世界大戦のあと、世界で民族自決の考えが広まったよ。" },
@@ -726,7 +971,7 @@
               why: "物が売れなくなって、仕事を失う人が増えたよ。" },
             { text: "日本の景気が悪くなる", sub: "人々の暮らしが苦しくなった",
               why: "日本の品物も売れなくなって、農村や都市の暮らしが苦しくなったよ。" },
-            { text: "1931年 満州事変", sub: "関東軍が満州で起こした事件",
+            { text: "1931年 満州事変", sub: "関東軍が満州で起こした事件", photo: "manshu",
               why: "軍は、満州を手に入れて日本の勢力を広げようとしたよ。" },
             { text: "1932年 満州国をつくる", sub: "日本が満州につくった国",
               why: "日本は満州事変の翌年に、満州国をつくったよ。" },
@@ -763,7 +1008,7 @@
       function flowChoices(f) {
         var list = [];
         f.steps.forEach(function (s, i) {
-          if (!s.given) list.push({ key: "step" + i, text: s.text, sub: s.sub });
+          if (!s.given) list.push({ key: "step" + i, text: s.text, sub: s.sub, photo: s.photo });
         });
         f.distractors.forEach(function (d, i) {
           list.push({ key: "dist" + i, text: d.text, sub: d.sub });
@@ -816,6 +1061,8 @@
           if (isSlot && placedKey) {
             card.appendChild(el("div", "return-note", "タップすると下に戻るよ"));
           }
+          var stepPhoto = s.given ? s.photo : (placedKey ? choices[placedKey].photo : null);
+          if (stepPhoto) card.appendChild(photoThumb(stepPhoto, true));
 
           if (s.given || placedKey) {
             var whyBtn = el("span", "why-btn", "なぜ？");
@@ -864,6 +1111,7 @@
           var b = el("button", "bank-card" + (flow.selected === key ? " selected" : ""));
           b.appendChild(document.createTextNode(c.text));
           b.appendChild(el("small", null, c.sub));
+          if (c.photo) b.appendChild(photoThumb(c.photo, true));
           b.addEventListener("click", function () {
             flow.selected = flow.selected === key ? null : key;
             renderFlow();
@@ -908,15 +1156,15 @@
         {
           label: "ラウンド1（今回の範囲）",
           pairs: [
-            { person: "岩倉具視", reading: "いわくら ともみ", deed: "岩倉使節団を率いて欧米へ行った（1871年）",
+            { person: "岩倉具視", reading: "いわくら ともみ", photo: "iwakura", deed: "岩倉使節団を率いて欧米へ行った（1871年）",
               explain: "岩倉具視は、条約改正の準備のために岩倉使節団を率いて欧米へ行ったよ。「使節団」と「具視」を書き分けよう。" },
             { person: "陸奥宗光", reading: "むつ むねみつ", deed: "領事裁判権を撤廃した（1894年）",
               explain: "陸奥宗光は外務大臣として、1894年に領事裁判権の撤廃に成功したよ。" },
             { person: "小村寿太郎", reading: "こむら じゅたろう", deed: "関税自主権を回復した（1911年）",
               explain: "小村寿太郎は外務大臣として、1911年に関税自主権の回復に成功したよ。陸奥宗光とペアで覚えよう。" },
-            { person: "原敬", reading: "はら たかし", deed: "「平民宰相」とよばれ、本格的な政党内閣を作った（1918年）",
+            { person: "原敬", reading: "はら たかし", photo: "hara", deed: "「平民宰相」とよばれ、本格的な政党内閣を作った（1918年）",
               explain: "原敬は爵位を持たない初めての首相で、「平民宰相」とよばれたよ。" },
-            { person: "吉野作造", reading: "よしの さくぞう", deed: "民本主義を唱えた",
+            { person: "吉野作造", reading: "よしの さくぞう", photo: "yoshino", deed: "民本主義を唱えた",
               explain: "吉野作造は、政治は民衆の幸福のために行うべきだという民本主義を唱えたよ。" },
             { person: "東條英機", reading: "とうじょう ひでき", deed: "太平洋戦争のときの首相だった",
               explain: "東條英機は、太平洋戦争が始まったときの首相だったよ。" }
@@ -978,14 +1226,18 @@
         peopleEl.innerHTML = "";
         deedsEl.innerHTML = "";
         pairs.forEach(function (p, i) {
-          var b = el("button", "mcard");
-          if (match.matched[i]) b.classList.add("matched");
-          if (match.selectedPerson === i) b.classList.add("selected");
+          var card = el("div", "mcard person-card");
+          if (match.matched[i]) card.classList.add("matched");
+          if (match.selectedPerson === i) card.classList.add("selected");
+          if (p.photo) card.appendChild(photoThumb(p.photo, false));
+          var b = el("button", "person-pick");
+          b.type = "button";
           b.appendChild(document.createTextNode((match.matched[i] ? "○ " : "") + p.person));
           b.appendChild(el("small", null, p.reading));
           b.disabled = !!match.matched[i];
           b.addEventListener("click", function () { pickPerson(i); });
-          peopleEl.appendChild(b);
+          card.appendChild(b);
+          peopleEl.appendChild(card);
         });
         match.deedOrder.forEach(function (i) {
           var p = pairs[i];
@@ -1163,6 +1415,89 @@
       renderQuiz("quiz-timeline", "timeline");
       renderQuiz("quiz-flow", "flow");
       renderQuiz("quiz-match", "match");
+
+      /* ================= photo quiz ================= */
+      var PHOTO_QUIZ = [
+        { photo: "rokumeikan", q: "この写真の建物は、何でしょう。",
+          choices: ["鹿鳴館", "関東大震災の被災地", "満州事変の日本軍"], answer: 0,
+          why: "鹿鳴館は1883年に完成した、欧化政策のシンボルだよ。" },
+        { photo: "shinsai", q: "この写真は、どの出来事のあとの様子でしょう。",
+          choices: ["米騒動", "関東大震災", "普通選挙"], answer: 1,
+          why: "1923年の関東大震災直後の被災地だよ。「1923震災 → 1925あめとむち」だね。" },
+        { photo: "futsuu", q: "このポスターは、何を呼びかけているでしょう。",
+          choices: ["岩倉使節団への参加", "ノルマントン号事件の裁判", "普通選挙での投票"], answer: 2,
+          why: "1925年の普通選挙法による最初の総選挙（1928年）の投票呼びかけポスターだよ。" }
+      ];
+      function renderPhotoQuiz() {
+        var container = document.getElementById("photo-quiz");
+        var answered = {};
+        var correctCount = 0;
+        function draw() {
+          container.innerHTML = "";
+          container.appendChild(el("h2", null, "写真クイズ"));
+          container.appendChild(el("p", "quiz-note", "写真や資料を見て、出来事を当てよう。"));
+          PHOTO_QUIZ.forEach(function (item, qi) {
+            var photo = PHOTOS[item.photo];
+            var card = el("div", "qcard");
+            var qText = el("p", "q-text");
+            qText.appendChild(el("span", "q-num", "Q" + (qi + 1)));
+            qText.appendChild(document.createTextNode(item.q));
+            card.appendChild(qText);
+            var img = document.createElement("img");
+            img.className = "photo-quiz-img";
+            img.src = photo.large;
+            img.alt = "歴史の写真クイズ" + (qi + 1);
+            img.loading = "lazy";
+            img.decoding = "async";
+            card.appendChild(img);
+            card.appendChild(el("p", "photo-quiz-credit", photo.credit));
+            var choicesEl = el("div", "choices");
+            item.choices.forEach(function (choiceText, ci) {
+              var b = el("button", "choice");
+              b.type = "button";
+              b.appendChild(el("span", "c-mark", ["ア", "イ", "ウ"][ci]));
+              b.appendChild(document.createTextNode(choiceText));
+              if (answered[qi] != null) {
+                b.disabled = true;
+                if (ci === item.answer) b.classList.add("correct");
+                else if (ci === answered[qi]) b.classList.add("wrong");
+              }
+              b.addEventListener("click", function () {
+                if (answered[qi] != null) return;
+                answered[qi] = ci;
+                if (ci === item.answer) correctCount++;
+                draw();
+              });
+              choicesEl.appendChild(b);
+            });
+            card.appendChild(choicesEl);
+            if (answered[qi] != null) {
+              var head = answered[qi] === item.answer ? "○ 正解！" : "× ちがうよ。";
+              card.appendChild(el("div", "q-why show", head + " " + item.why));
+            }
+            container.appendChild(card);
+          });
+          var doneCount = Object.keys(answered).length;
+          container.appendChild(el("p", "quiz-score photo-quiz-score",
+            doneCount === PHOTO_QUIZ.length
+              ? "写真クイズは" + PHOTO_QUIZ.length + "問中" + correctCount + "問正解だよ。"
+              : "写真クイズは" + doneCount + " / " + PHOTO_QUIZ.length + " 問に答えたよ"));
+          if (doneCount === PHOTO_QUIZ.length) {
+            var again = el("button", "btn btn-sub", "写真クイズをもう一度やる");
+            again.type = "button";
+            again.addEventListener("click", function () {
+              answered = {};
+              correctCount = 0;
+              draw();
+            });
+            var controls = el("div", "controls");
+            controls.appendChild(again);
+            container.appendChild(controls);
+          }
+        }
+        draw();
+      }
+      renderPhotoQuiz();
     </script>
   
 <style>#haru-home-link{position:fixed;left:12px;bottom:12px;z-index:9999;background:#333;color:#fff;text-decoration:none;font-weight:800;font-size:17px;padding:12px 20px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.35);font-family:"Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif}#haru-home-link:active{transform:translateY(2px)}</style>

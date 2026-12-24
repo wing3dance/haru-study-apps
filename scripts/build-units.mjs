@@ -39,6 +39,11 @@ const crumbStyle = `
 
 for (const subject of data.subjects) {
   const source = readFileSync(join(root, subject.source), 'utf8');
+  // 社会の歴史写真は教科アプリ本体（shakai.html）の PHOTOS に定義する。
+  // 単元ページ生成で消えないよう、生成元に写真定義と写真クイズがあることを確認する。
+  if (subject.id === 'shakai' && (!source.includes('var PHOTOS') || !source.includes('id="photo-quiz"'))) {
+    throw new Error('shakai.html に歴史写真（PHOTOS）または写真クイズがありません');
+  }
   for (const unit of subject.units) {
     let html = source;
 

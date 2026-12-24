@@ -70,6 +70,30 @@ rika.html / shakai.html / kokugo.html / sansu.html
   画像は base64 で `assets/favicon.js` に埋め込んでいる。
   元画像は `assets/media-generation-dio-favicon-*.webp`（リポジトリには含めない）。
 
+## 社会の歴史写真（パブリックドメイン）
+
+- 社会3単元（年表ならべ・因果の流れ・人物マッチ）の写真・風刺画・肖像は、
+  教科アプリ本体 `shakai.html` の `PHOTOS` に定義する。
+  `node scripts/build-units.mjs` で単元ページへそのままコピーされるため、
+  生成後の `units/shakai-*.html` を直接編集しない。
+- 画像ファイルはリポジトリに入れず、Wikimedia Commons の安定した
+  サムネイルURL（`thumb.wikimedia.org`、一部は `upload.wikimedia.org` の原寸）を
+  直接表示する。GitHubコネクタ push がテキストのみであること、base64埋め込みにすると
+  HTMLが重くなること、Wikimediaのサムネイルは表示サイズに合わせて軽くできることが理由。
+  オフラインでは写真だけ表示されない。
+- 写真を追加するときは、次をすべて確認する。
+  1. Wikimedia Commons等のファイルページで、パブリックドメイン（著作権切れ）であること。
+     作者・制作年・所蔵元と、PDの根拠（旧写真、作者没後年数、団体名義の公表年など）を確認する。
+     ライセンスが不明な画像、教科書・問題集の写真は使わない。
+  2. `PHOTOS` に `title`（題名）、`caption`（一言解説）、`alt`、`credit`（小さい出典表記）、
+     `page`（CommonsファイルページURL）、`thumb`（カード用）、`large`（拡大用）を書く。
+  3. 年表は `eventPhotos`、因果の流れはステップの `photo`、人物マッチは人物の `photo` に
+     `PHOTOS` のキーを指定する。写真クイズへ足す場合は `PHOTO_QUIZ` にも追加する。
+  4. `node scripts/build-units.mjs` で再生成し、公開ページでサムネイル・拡大・出典表記を確認する。
+- 現在の写真は、岩倉使節団、鹿鳴館、ノルマントン号事件の風刺画、米騒動（鈴木商店）、
+  関東大震災、普通選挙ポスター、満州事変、原敬、吉野作造の9点。
+  各画像の出典は画面上の小さい表記と、拡大表示のCommonsファイルページリンクで確認できる。
+
 ## 学習記録（きろく）
 
 - 各単元ページで、クイズ完了時（全問正解・全問回答など）とページを離れるときに、
