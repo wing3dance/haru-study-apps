@@ -1,0 +1,933 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>国語の漢字・ことばアプリ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:#eaf2ff; --bg2:#fff7e8; --card:#ffffff; --ink:#1e2a4a; --sub:#5a6a8a;
+  --line:#d7e1f2; --indigo:#3b4fd8; --teal:#0d9488; --coral:#f0563a; --amber:#e8930c;
+  --violet:#7c3aed; --pink:#db2777; --good:#16a34a; --bad:#dc2626; --star:#f5b301;
+  --paper:#fffef9; --grid:#b9cdf0; --grid-soft:#dce8fb;
+  --shadow:0 6px 24px rgba(30,50,110,.13);
+  --radius:20px;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#10182e; --bg2:#17142b; --card:#1c2745; --ink:#eef2ff; --sub:#a9b7d6;
+    --line:#33436b; --shadow:0 6px 24px rgba(0,0,0,.45);
+    --paper:#fffef9; --grid:#b9cdf0; --grid-soft:#dce8fb;
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{
+  margin:0; color:var(--ink);
+  font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Noto Sans JP",sans-serif;
+  background:
+    radial-gradient(700px 380px at 8% -60px, rgba(59,79,216,.20), transparent 65%),
+    radial-gradient(700px 420px at 100% 0, rgba(240,86,58,.16), transparent 65%),
+    linear-gradient(180deg,var(--bg),var(--bg2));
+  min-height:100vh;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+button{font-family:inherit;cursor:pointer;min-height:52px}
+.wrap{max-width:1020px;margin:0 auto;padding:18px 16px 56px}
+.lead{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:4px 2px 16px}
+.lead .pencil{
+  width:58px;height:58px;flex:0 0 auto;display:grid;place-items:center;font-size:30px;
+  background:var(--card);border:3px solid var(--ink);border-radius:18px;box-shadow:4px 4px 0 var(--ink);
+  transform:rotate(-4deg);
+}
+.lead h1{font-size:clamp(24px,4.6vw,36px);margin:0;font-weight:900;letter-spacing:.02em}
+.lead p{margin:2px 0 0;color:var(--sub);font-weight:700;font-size:clamp(14px,2.6vw,17px)}
+.lead .total-stars{
+  margin-left:auto;background:var(--card);border:2px solid var(--line);border-radius:999px;
+  padding:8px 16px;font-weight:900;font-size:18px;box-shadow:var(--shadow);white-space:nowrap;
+}
+.total-stars .s{color:var(--star)}
+
+/* tabs */
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.tab{
+  border:3px solid transparent;border-radius:18px;padding:12px 6px 10px;background:var(--card);
+  color:var(--ink);font-weight:900;font-size:clamp(14px,2.7vw,19px);line-height:1.25;
+  box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;gap:2px;
+}
+.tab small{font-size:12px;color:var(--sub);font-weight:700}
+.tab .tstars{font-size:13px;color:var(--star);min-height:18px}
+.tab[aria-selected="true"]{border-color:var(--ink);transform:translateY(-2px)}
+.tab[data-tab="0"][aria-selected="true"]{background:#e3e8ff}
+.tab[data-tab="1"][aria-selected="true"]{background:#d9f5ef}
+.tab[data-tab="2"][aria-selected="true"]{background:#ffe9e2}
+.tab[data-tab="3"][aria-selected="true"]{background:#f0e6ff}
+@media (prefers-color-scheme:dark){
+  .tab[data-tab="0"][aria-selected="true"]{background:#2a3570}
+  .tab[data-tab="1"][aria-selected="true"]{background:#14453f}
+  .tab[data-tab="2"][aria-selected="true"]{background:#5c2b20}
+  .tab[data-tab="3"][aria-selected="true"]{background:#3d2a6b}
+}
+
+.panel{display:none}
+.panel.active{display:block}
+.aikotoba{
+  border-radius:var(--radius);padding:16px 20px;margin-bottom:14px;color:#fff;box-shadow:var(--shadow);
+  display:flex;gap:14px;align-items:center;
+}
+.aikotoba .tag{
+  flex:0 0 auto;background:rgba(255,255,255,.25);border:2px solid rgba(255,255,255,.65);
+  border-radius:999px;padding:4px 14px;font-weight:900;font-size:15px;
+}
+.aikotoba p{margin:0;font-weight:900;font-size:clamp(17px,3.4vw,23px);line-height:1.5}
+.ak0{background:linear-gradient(120deg,#3b4fd8,#6d5df0)}
+.ak1{background:linear-gradient(120deg,#0d9488,#14b8a6)}
+.ak2{background:linear-gradient(120deg,#f0563a,#f59e0b)}
+.ak3{background:linear-gradient(120deg,#7c3aed,#db2777)}
+
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px clamp(14px,3vw,28px) 24px}
+.qmeta{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.qnum{font-weight:900;font-size:17px;color:var(--sub)}
+.progress{flex:1;min-width:110px;height:14px;background:var(--line);border-radius:999px;overflow:hidden}
+.progress i{display:block;height:100%;width:0;border-radius:999px;transition:width .35s ease}
+.p0 i{background:var(--indigo)} .p1 i{background:var(--teal)} .p2 i{background:var(--coral)} .p3 i{background:var(--violet)}
+.qstars{font-weight:900;font-size:17px}.qstars .s{color:var(--star)}
+.sentence{font-size:clamp(25px,5.2vw,40px);font-weight:900;line-height:1.55;margin:14px 0 6px;text-align:center}
+.sentence .blank{
+  display:inline-block;color:var(--coral);border-bottom:6px dotted var(--coral);
+  padding:0 .12em;letter-spacing:.08em;
+}
+.reading{text-align:center;margin:0 0 4px}
+.reading span{
+  display:inline-block;background:var(--bg);border:2px solid var(--line);border-radius:999px;
+  padding:4px 18px;font-weight:900;font-size:clamp(16px,3vw,20px);
+}
+.hint{text-align:center;color:var(--sub);font-weight:700;margin:8px 0 0;font-size:16px}
+
+/* handwriting widget */
+.write-wrap{margin-top:16px}
+.write-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.write-label{font-weight:900;font-size:18px}
+.mode-group{margin-left:auto;display:flex;background:var(--bg);border:2px solid var(--line);border-radius:999px;padding:3px}
+.mode-group button{
+  border:0;background:transparent;color:var(--sub);font-weight:900;font-size:16px;
+  border-radius:999px;padding:6px 18px;min-height:44px;
+}
+.mode-group button.on{background:var(--ink);color:#fff}
+@media (prefers-color-scheme:dark){.mode-group button.on{background:#eef2ff;color:#1e2a4a}}
+.paper{
+  position:relative;margin:0 auto;background:var(--paper);border:3px solid var(--ink);
+  border-radius:14px;overflow:hidden;box-shadow:5px 5px 0 rgba(30,42,74,.85);
+  container-type:inline-size;touch-action:none;user-select:none;-webkit-user-select:none;
+}
+.cells{position:absolute;inset:0;display:flex}
+.cell{flex:1;position:relative;border-right:2px solid var(--grid)}
+.cell:last-child{border-right:0}
+.cell::before,.cell::after{content:"";position:absolute;background:transparent}
+.cell::before{left:50%;top:0;bottom:0;border-left:2px dashed var(--grid-soft)}
+.cell::after{top:50%;left:0;right:0;border-top:2px dashed var(--grid-soft)}
+.sample{
+  position:absolute;inset:0;display:flex;pointer-events:none;z-index:3;
+}
+.sample span{
+  flex:1;display:grid;place-items:center;line-height:1;color:rgba(90,110,160,.30);
+  font-family:"YuKyokasho","Yu Kyokasho","Hiragino Mincho ProN","Noto Serif JP",serif;font-weight:600;
+  font-size:180px;font-size:calc(78cqw / var(--cells,2));
+  opacity:0;transition:opacity .25s ease;
+}
+.paper.trace .sample span{opacity:1;color:rgba(120,140,190,.34)}
+.paper.revealed .sample span{opacity:1;color:rgba(220,38,38,.42)}
+.paper canvas{position:absolute;inset:0;width:100%;height:100%;z-index:2;touch-action:none;display:block}
+.tools{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.tool{
+  border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;
+  font-weight:900;font-size:17px;padding:8px 20px;box-shadow:var(--shadow);
+}
+.tool:active{transform:translateY(1px)}
+.tool.on{border-color:var(--ink);background:var(--bg)}
+.colors{display:flex;gap:8px;align-items:center}
+.color-dot{width:44px;height:44px;min-height:44px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 2px var(--line);padding:0}
+.color-dot.on{box-shadow:0 0 0 3px var(--ink);transform:scale(1.12)}
+
+/* answer / judge */
+.answer-box{display:none;margin-top:18px;border-radius:16px;padding:16px 20px;background:var(--bg);border:2px dashed var(--line)}
+.answer-box.show{display:block}
+.answer-box .ans{font-size:clamp(22px,4.4vw,30px);font-weight:900;margin:0 0 6px}
+.answer-box .ans b{color:var(--bad)}
+.answer-box p{margin:0;font-size:clamp(16px,3vw,19px);font-weight:700;line-height:1.65}
+.judge{display:none;gap:12px;margin-top:16px;flex-wrap:wrap}
+.judge.show{display:flex}
+.judge button{flex:1;min-width:150px;border-radius:16px;font-size:20px;font-weight:900;border:3px solid var(--ink);padding:12px}
+.judge .ok{background:#dcfce7;color:#14532d;box-shadow:4px 4px 0 var(--ink)}
+.judge .ng{background:#fee2e2;color:#7f1d1d;box-shadow:4px 4px 0 var(--ink)}
+.judge button.picked-ok{background:var(--good);color:#fff}
+.judge button.picked-ng{background:var(--bad);color:#fff}
+.navrow{display:flex;gap:12px;margin-top:20px;align-items:stretch}
+.navrow .prev{flex:0 0 auto}
+.big-btn{
+  flex:1;border:3px solid var(--ink);border-radius:16px;font-size:clamp(18px,3.6vw,22px);
+  font-weight:900;padding:14px 18px;color:#fff;box-shadow:4px 4px 0 var(--ink);
+}
+.big-btn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+.btn0{background:var(--indigo)} .btn1{background:var(--teal)} .btn2{background:var(--coral)} .btn3{background:var(--violet)}
+.ghost-btn{
+  border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;
+  font-size:18px;font-weight:900;padding:12px 20px;
+}
+.ghost-btn:disabled{opacity:.35;cursor:default}
+.check-row{margin-top:18px;display:flex}
+.feedback{text-align:center;font-weight:900;font-size:20px;min-height:30px;margin:12px 0 0}
+.feedback.good{color:var(--good)} .feedback.bad{color:var(--bad)}
+
+/* choices (tab3) */
+.choices{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+.choice{
+  border:3px solid var(--ink);background:var(--card);color:var(--ink);border-radius:16px;
+  font-size:clamp(24px,5vw,34px);font-weight:900;padding:10px 30px;box-shadow:4px 4px 0 var(--ink);
+  font-family:"YuKyokasho","Yu Kyokasho","Hiragino Mincho ProN",serif;
+}
+.choice.correct{background:#dcfce7;color:#14532d}
+.choice.wrong{background:#fee2e2;color:#7f1d1d;opacity:.65}
+
+/* builder (tab4) */
+.build-grid{display:grid;grid-template-columns:1fr;gap:8px}
+@media (min-width:860px){
+  .build-grid{grid-template-columns:1.05fr .95fr;gap:28px;align-items:start}
+}
+.preview-row{display:flex;align-items:center;justify-content:center;gap:16px;margin:14px 0}
+.preview{
+  position:relative;width:min(46vw,220px);aspect-ratio:1;background:var(--paper);
+  border:3px solid var(--ink);border-radius:14px;box-shadow:5px 5px 0 rgba(30,42,74,.85);
+  container-type:inline-size;overflow:hidden;
+}
+.preview .cellbg{position:absolute;inset:0}
+.preview .cellbg::before{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:2px dashed var(--grid-soft)}
+.preview .cellbg::after{content:"";position:absolute;top:50%;left:0;right:0;border-top:2px dashed var(--grid-soft)}
+.pv-part{
+  position:absolute;display:grid;place-items:center;line-height:1;color:#1e2a4a;
+  font-family:"YuKyokasho","Yu Kyokasho","Hiragino Mincho ProN",serif;font-weight:600;
+}
+.pv-q{color:#b9cdf0;font-family:"Zen Maru Gothic",sans-serif;font-weight:900}
+.pv-real{position:absolute;inset:0;display:grid;place-items:center;line-height:1;color:var(--violet);
+  font-family:"YuKyokasho","Yu Kyokasho","Hiragino Mincho ProN",serif;font-size:72cqw;font-weight:600}
+.equals{font-size:40px;font-weight:900;color:var(--sub)}
+.part-label{font-weight:900;font-size:17px;margin:14px 0 8px}
+.part-label span{color:var(--sub);font-size:14px}
+.parts{display:flex;gap:10px;flex-wrap:wrap}
+.part{
+  width:72px;height:72px;border:3px solid var(--line);background:var(--paper);color:#1e2a4a;
+  border-radius:14px;font-size:40px;line-height:1;
+  font-family:"YuKyokasho","Yu Kyokasho","Hiragino Mincho ProN",serif;font-weight:600;
+}
+.part.sel{border-color:var(--violet);background:#f0e6ff;transform:translateY(-3px);box-shadow:0 5px 0 var(--violet)}
+
+.star-burst{
+  position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);font-size:110px;color:var(--star);
+  pointer-events:none;z-index:50;opacity:0;text-shadow:0 4px 24px rgba(245,179,1,.55);
+}
+.star-burst.go{animation:burst .9s ease-out}
+@keyframes burst{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.3) rotate(-20deg)}
+  35%{opacity:1;transform:translate(-50%,-58%) scale(1.25) rotate(8deg)}
+  100%{opacity:0;transform:translate(-50%,-90%) scale(1) rotate(0)}
+}
+@media (prefers-reduced-motion:reduce){
+  .star-burst.go{animation:none;opacity:0}
+  html{scroll-behavior:auto}
+  .progress i{transition:none}
+}
+.foot{margin-top:18px;text-align:center;color:var(--sub);font-weight:700;font-size:15px;line-height:1.7}
+@media (max-width:560px){
+  .tabs{grid-template-columns:repeat(2,1fr)}
+  .lead .total-stars{margin-left:0}
+  .aikotoba{flex-direction:column;align-items:flex-start;gap:8px}
+  .part{width:64px;height:64px;font-size:36px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="lead">
+    <div class="pencil" aria-hidden="true">✏️</div>
+    <div>
+      <h1>ペンで書いて覚える国語</h1>
+      <p>タッチペンでも指でもOK。大きく書いて、答えと重ねて見比べよう！</p>
+    </div>
+    <div class="total-stars"><span class="s">★</span> <span id="totalStars">0</span> こ</div>
+  </div>
+
+  <nav class="tabs" role="tablist" aria-label="テーマ">
+    <button class="tab" role="tab" data-tab="0" aria-selected="true">同音異義語<small>ほしょう・ほけん…</small><span class="tstars" id="tstars0"></span></button>
+    <button class="tab" role="tab" data-tab="1" aria-selected="false">漢字書き取り<small>読みから書く</small><span class="tstars" id="tstars1"></span></button>
+    <button class="tab" role="tab" data-tab="2" aria-selected="false">ことわざ・慣用句<small>空欄をうめる</small><span class="tstars" id="tstars2"></span></button>
+    <button class="tab" role="tab" data-tab="3" aria-selected="false">漢字の組み立て<small>へん＋つくり</small><span class="tstars" id="tstars3"></span></button>
+  </nav>
+
+  <!-- 1 同音異義語 -->
+  <section class="panel active" id="panel0">
+    <div class="aikotoba ak0"><span class="tag">合言葉</span>
+      <p>保障は「守る約束」、保険は「お金の備え」、保証は「大丈夫と請け合う」</p></div>
+    <div class="card">
+      <div class="qmeta"><span class="qnum" id="qnum0"></span>
+        <div class="progress p0"><i id="prog0"></i></div>
+        <span class="qstars"><span class="s">★</span> <span id="stars0">0</span></span></div>
+      <p class="sentence" id="sent0"></p>
+      <p class="reading"><span id="read0"></span></p>
+      <p class="hint">文の意味に合う漢字を、空欄に書こう。同じ読みでも意味で漢字が変わるよ。</p>
+      <div id="write0"></div>
+      <div class="check-row"><button class="big-btn btn0" id="check0">答え合わせ（見本を重ねる）</button></div>
+      <div class="answer-box" id="ansbox0"><p class="ans" id="anstext0"></p><p id="explain0"></p></div>
+      <div class="judge" id="judge0">
+        <button class="ok" data-judge="ok">★ できた！</button>
+        <button class="ng" data-judge="ng">できなかった…もう一度</button>
+      </div>
+      <div class="navrow">
+        <button class="ghost-btn prev" id="prev0">← 前へ</button>
+        <button class="big-btn btn0" id="next0">つぎの問題 →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 漢字書き取り -->
+  <section class="panel" id="panel1">
+    <div class="aikotoba ak1"><span class="tag">合言葉</span>
+      <p>読み → 意味 → 形。大きく書いて、見本と重ねてチェック！</p></div>
+    <div class="card">
+      <div class="qmeta"><span class="qnum" id="qnum1"></span>
+        <div class="progress p1"><i id="prog1"></i></div>
+        <span class="qstars"><span class="s">★</span> <span id="stars1">0</span></span></div>
+      <p class="sentence" id="sent1"></p>
+      <p class="reading"><span id="read1"></span></p>
+      <p class="hint">空欄に入る漢字を書こう。画数が多い字は、部品ごとに分けて考えると書きやすいよ。</p>
+      <div id="write1"></div>
+      <div class="check-row"><button class="big-btn btn1" id="check1">答え合わせ（見本を重ねる）</button></div>
+      <div class="answer-box" id="ansbox1"><p class="ans" id="anstext1"></p><p id="explain1"></p></div>
+      <div class="judge" id="judge1">
+        <button class="ok" data-judge="ok">★ できた！</button>
+        <button class="ng" data-judge="ng">できなかった…もう一度</button>
+      </div>
+      <div class="navrow">
+        <button class="ghost-btn prev" id="prev1">← 前へ</button>
+        <button class="big-btn btn1" id="next1">つぎの問題 →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 ことわざ・慣用句 -->
+  <section class="panel" id="panel2">
+    <div class="aikotoba ak2"><span class="tag">合言葉</span>
+      <p>ことわざは場面で覚える。「いつ使う言葉か」を声に出して言ってみよう</p></div>
+    <div class="card">
+      <div class="qmeta"><span class="qnum" id="qnum2"></span>
+        <div class="progress p2"><i id="prog2"></i></div>
+        <span class="qstars"><span class="s">★</span> <span id="stars2">0</span></span></div>
+      <p class="sentence" id="sent2"></p>
+      <p class="hint" id="hint2"></p>
+      <div class="choices" id="choices2"></div>
+      <p class="feedback" id="feedback2" aria-live="polite"></p>
+      <div id="write2"></div>
+      <div class="check-row"><button class="big-btn btn2" id="check2">答えと意味を見る</button></div>
+      <div class="answer-box" id="ansbox2"><p class="ans" id="anstext2"></p><p id="explain2"></p></div>
+      <div class="judge" id="judge2">
+        <button class="ok" data-judge="ok">★ できた！</button>
+        <button class="ng" data-judge="ng">できなかった…もう一度</button>
+      </div>
+      <div class="navrow">
+        <button class="ghost-btn prev" id="prev2">← 前へ</button>
+        <button class="big-btn btn2" id="next2">つぎの問題 →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 漢字の組み立て -->
+  <section class="panel" id="panel3">
+    <div class="aikotoba ak3"><span class="tag">合言葉</span>
+      <p>部品は意味のヒント。組み立てると新しい漢字が生まれる！</p></div>
+    <div class="card">
+      <div class="qmeta"><span class="qnum" id="qnum3"></span>
+        <div class="progress p3"><i id="prog3"></i></div>
+        <span class="qstars"><span class="s">★</span> <span id="stars3">0</span></span></div>
+      <div class="build-grid">
+        <div>
+          <p class="sentence" id="sent3" style="text-align:left"></p>
+          <p class="hint" id="hint3" style="text-align:left"></p>
+          <div class="preview-row">
+            <div class="preview" id="preview3"><div class="cellbg"></div><div id="pvParts"></div></div>
+          </div>
+          <p class="part-label" id="labelA3"></p>
+          <div class="parts" id="partsA3"></div>
+          <p class="part-label" id="labelB3"></p>
+          <div class="parts" id="partsB3"></div>
+          <div class="check-row"><button class="big-btn btn3" id="check3">組み立てチェック！</button></div>
+          <p class="feedback" id="feedback3" aria-live="polite"></p>
+          <div class="answer-box" id="ansbox3"><p class="ans" id="anstext3"></p><p id="explain3"></p></div>
+        </div>
+        <div>
+          <p class="part-label" style="margin-top:6px">できたら、ペンで書いて覚えよう</p>
+          <div id="write3"></div>
+          <div class="judge" id="judge3">
+            <button class="ok" data-judge="ok">★ 書けた！</button>
+            <button class="ng" data-judge="ng">まだあいまい…</button>
+          </div>
+        </div>
+      </div>
+      <div class="navrow">
+        <button class="ghost-btn prev" id="prev3">← 前へ</button>
+        <button class="big-btn btn3" id="next3">つぎの問題 →</button>
+      </div>
+    </div>
+  </section>
+
+  <p class="foot">「なぞり書き」にすると薄い見本が出るよ。まず自分で書いて、答え合わせで赤い見本と重ねて比べるのがおすすめ。<br>
+  まちがえた問題は「できなかった」を押して、あとでもう一度挑戦しよう。</p>
+</div>
+<div class="star-burst" id="starBurst" aria-hidden="true">★</div>
+
+<script>
+"use strict";
+/* ============ データ ============ */
+// sentence の □ が空欄。ans が書く漢字。
+var DATA0 = [ // 同音異義語
+ {s:"先生は、みんなの安全を□□する。", r:"ほしょう", ans:"保障", ex:"保障＝安全や権利などを守ること。「守る約束」の保障。保険（お金の備え）・保証（大丈夫と請け合う）と区別しよう。"},
+ {s:"父は、病気に備えて□□に入る。", r:"ほけん", ans:"保険", ex:"保険＝病気や事故のときにお金がもらえる備え。「お金の備え」の保険。保障・保証と区別しよう。"},
+ {s:"この店は商品の品質を□□する。", r:"ほしょう", ans:"保証", ex:"保証＝大丈夫だと請け合うこと。「品質保証」の保証。保障（守る約束）・保険（お金の備え）と区別しよう。"},
+ {s:"学校は校庭を地域の人に□□した。", r:"かいほう", ans:"開放", ex:"開放＝開いて、自由に入れるようにすること。「開く」の開放。"},
+ {s:"警察は捕まっていた人を□□した。", r:"かいほう", ans:"解放", ex:"解放＝縛られていた状態から自由にすること。「解いて放す」の解放。開放（開く）と区別しよう。"},
+ {s:"この本は小学生を□□に書かれた。", r:"たいしょう", ans:"対象", ex:"対象＝相手や目標になるもの。「相手」の対象。"},
+ {s:"ぼくは二つの絵を□□して、違いを見つけた。", r:"たいしょう", ans:"対照", ex:"対照＝二つを並べて比べて、違いを見ること。「照らし合わせる」の対照。"},
+ {s:"この図形は左右が□□になっている。", r:"たいしょう", ans:"対称", ex:"対称＝左右や上下が同じ形になること。「左右対称」の対称。対象・対照と区別しよう。"},
+ {s:"ぼくは自分の□□をはっきり伝えた。", r:"いし", ans:"意思", ex:"意思＝自分の考えや思っていること。「考え」の意思。"},
+ {s:"彼女は□□が強く、最後まであきらめなかった。", r:"いし", ans:"意志", ex:"意志＝やり遂げようとする強い気持ち。「強い気持ち」の意志。意思（考え）と区別しよう。"},
+ {s:"ぼくはストップウォッチで時間を□る。", r:"はかる", ans:"計", ex:"計る＝時間や数を数えること。時間は「計る」。"},
+ {s:"わたしはものさしで机の長さを□る。", r:"はかる", ans:"測", ex:"測る＝長さ・高さ・深さをはかること。長さは「測る」。"},
+ {s:"店員さんは、はかりで荷物の重さを□る。", r:"はかる", ans:"量", ex:"量る＝重さや量をはかること。重さは「量る」。"},
+ {s:"みんなは力を合わせて、問題の解決を□る。", r:"はかる", ans:"図", ex:"図る＝計画して、実現しようとすること。「解決を図る」の図る。計る・測る・量ると区別しよう。"},
+ {s:"彼は大会でよい成績を□めた。", r:"おさめる", ans:"収", ex:"収める＝中に入れる・成果を手に入れること。「成績を収める」の収。"},
+ {s:"父は税金を□めた。", r:"おさめる", ans:"納", ex:"納める＝お金を払い込むこと。「税金を納める」の納。"},
+ {s:"王は国を平和に□めた。", r:"おさめる", ans:"治", ex:"治める＝国や地域を支配して平和にすること。「国を治める」の治。"},
+ {s:"ぼくは明日、朝□く起きる。", r:"はやく", ans:"早", ex:"早い＝時間が早いこと。時刻は「早い」。"},
+ {s:"新幹線はとても□く走る。", r:"はやく", ans:"速", ex:"速い＝スピードが速いこと。速さは「速い」。早い（時間）と区別しよう。"}
+];
+var DATA1 = [ // 漢字書き取り
+ {s:"会社の□□が増えた。", r:"りえき", ans:"利益", ex:"利益＝もうけ。「益」は「八・一・皿」の形。上は点ではなく「八」だよ。"},
+ {s:"ぼくは自分の□□で最後までやる。", r:"せきにん", ans:"責任", ex:"責任＝自分が引き受ける役目。「責」は貝の上に「主」のような形。"},
+ {s:"わたしたちは豊かな□□を守ろう。", r:"しんりん", ans:"森林", ex:"森林＝木がたくさん生えた場所。森（木が3つ）＋林（木が2つ）。"},
+ {s:"わたしたちは学校の□□を守る。", r:"きそく", ans:"規則", ex:"規則＝決まり・ルール。「規」は見（みる）の部品が入っているよ。"},
+ {s:"学ぶ□□が大切だ。", r:"たいど", ans:"態度", ex:"態度＝物事への向き合い方。「態」は能＋心。"},
+ {s:"探検家は□□の世界を探検する。", r:"みち", ans:"未知", ex:"未知＝まだ知らないこと。未（まだ）＋知（しる）。"},
+ {s:"ぼくたちは力の□□を比べる。", r:"きょうじゃく", ans:"強弱", ex:"強弱＝強いことと弱いこと。反対の意味の漢字が並んでいるよ。"},
+ {s:"彼女は□□な問題を解いた。", r:"ふくざつ", ans:"複雑", ex:"複雑＝こみいっていて分かりにくいこと。「雑」は隹（とり）の部品に注意。"},
+ {s:"博物館の人は□□な資料を大切にする。", r:"きちょう", ans:"貴重", ex:"貴重＝とても大切で値打ちがあること。「貴」は貝の部品が下にあるよ。"},
+ {s:"二人は□□の友情を誓った。", r:"えいえん", ans:"永遠", ex:"永遠＝いつまでも続くこと。「永」の点の位置に注意しよう。"},
+ {s:"わたしたちは正しく□□することが大切だ。", r:"はんだん", ans:"判断", ex:"判断＝考えて決めること。「判」は半＋りっとう（刀）。"},
+ {s:"わたしは□□な答えを書こう。", r:"せいかく", ans:"正確", ex:"正確＝まちがいがないこと。正＋確（石の部品）。"},
+ {s:"家族は旅行の□□をする。", r:"じゅんび", ans:"準備", ex:"準備＝前もって用意すること。「備」はにんべん＋つくり。"},
+ {s:"彼は将来の□□を語る。", r:"きぼう", ans:"希望", ex:"希望＝こうなってほしいと願うこと。希＋望（月と王の部品）。"},
+ {s:"空気の□□で缶がへこんだ。", r:"あつりょく", ans:"圧力", ex:"圧力＝押す力。「圧」は土＋点。"},
+ {s:"わたしたちは東京を□□して大阪へ行く。", r:"けいゆ", ans:"経由", ex:"経由＝途中を通ること。「経」は糸へん。"},
+ {s:"彼は□□な知識を持っている。", r:"ほうふ", ans:"豊富", ex:"豊富＝たくさんあること。豊＋富（うかんむり）。"},
+ {s:"わたしたちは安全を□□して行動する。", r:"いしき", ans:"意識", ex:"意識＝心にとめて考えること。「識」は言べん＋つくり。"}
+];
+var DATA2 = [ // ことわざ・慣用句
+ {s:"□の上にも三年", ans:"石", choices:["石","岩","山"], kind:"ことわざ", ex:"石の上にも三年＝がまんして続ければ、いつか成功するという意味。"},
+ {s:"□の手も借りたい", ans:"猫", choices:["犬","猫","鳥"], kind:"ことわざ", ex:"猫の手も借りたい＝とても忙しくて、誰にでも手伝ってほしいという意味。"},
+ {s:"急がば□れ", ans:"回", choices:["走","回","急"], kind:"ことわざ", ex:"急がば回れ＝急ぐときほど、安全で確実な方法のほうが結局早いという意味。"},
+ {s:"□も木から落ちる", ans:"猿", choices:["猿","鳥","猫"], kind:"ことわざ", ex:"猿も木から落ちる＝上手な人でも、ときには失敗するという意味。"},
+ {s:"花より□□", ans:"団子", choices:["団子","お茶","祭り"], kind:"ことわざ", ex:"花より団子＝見た目の美しさより、中身や実用が大事という意味。"},
+ {s:"雨降って□固まる", ans:"地", choices:["土","地","石"], kind:"ことわざ", ex:"雨降って地固まる＝もめごとのあと、かえって関係が良くなるという意味。"},
+ {s:"七転び□起き", ans:"八", choices:["七","八","十"], kind:"ことわざ", ex:"七転び八起き＝何度失敗しても、くじけずに立ち上がるという意味。"},
+ {s:"井の中の□大海を知らず", ans:"蛙", choices:["魚","蛙","虫"], kind:"ことわざ", ex:"井の中の蛙大海を知らず＝狭い世界しか知らず、広い世界を知らないという意味。"},
+ {s:"先生の努力には□が下がる", ans:"頭", choices:["頭","腰","目"], kind:"慣用句", ex:"頭が下がる＝感心して、尊敬するという意味。"},
+ {s:"ぼくは甘いものに□がない", ans:"目", choices:["目","手","口"], kind:"慣用句", ex:"目がない＝大好きでたまらないという意味。"},
+ {s:"友達の話に□を貸す", ans:"耳", choices:["耳","目","手"], kind:"慣用句", ex:"耳を貸す＝人の話を聞くという意味。"},
+ {s:"彼は□が重く、あまり話さない", ans:"口", choices:["口","足","頭"], kind:"慣用句", ex:"口が重い＝あまり話さないという意味。"},
+ {s:"仕事が終わって□が空いた", ans:"手", choices:["手","足","目"], kind:"慣用句", ex:"手が空く＝仕事が終わって、暇になるという意味。"},
+ {s:"彼は□を決めて挑戦した", ans:"腹", choices:["腹","胸","心"], kind:"慣用句", ex:"腹を決める＝覚悟を決めるという意味。"}
+];
+// type: side=左右 stack=上下 inside=外と中
+var DATA3 = [
+ {ans:"森", r:"もり", a:"木", b:"林", type:"stack", ex:"森＝木の上に林。木が3つ集まると「森」。木が多い場所だね。"},
+ {ans:"林", r:"はやし", a:"木", b:"木", type:"side", ex:"林＝木と木が並ぶと「林」。森より木が少し少ない場所。"},
+ {ans:"明", r:"あかるい", a:"日", b:"月", type:"side", ex:"明＝日（太陽）と月。どちらも光るから「明るい」。"},
+ {ans:"語", r:"ことば", a:"言", b:"吾", type:"side", ex:"語＝言（ことばの部品）＋吾。「国語」「物語」の語。"},
+ {ans:"好", r:"すき", a:"女", b:"子", type:"side", ex:"好＝女＋子。「好き」の好。"},
+ {ans:"岩", r:"いわ", a:"山", b:"石", type:"stack", ex:"岩＝山の下に石。山にある大きな石が「岩」。"},
+ {ans:"男", r:"おとこ", a:"田", b:"力", type:"stack", ex:"男＝田＋力。田んぼで力を出して働くイメージ。"},
+ {ans:"星", r:"ほし", a:"日", b:"生", type:"stack", ex:"星＝日＋生。夜空に光る「星」。"},
+ {ans:"校", r:"がっこうの こう", a:"木", b:"交", type:"side", ex:"校＝木＋交。「学校」の校。"},
+ {ans:"休", r:"やすむ", a:"亻", b:"木", type:"side", ex:"休＝亻（人）＋木。人が木にもたれて「休む」。"},
+ {ans:"間", r:"あいだ", a:"門", b:"日", type:"inside", ex:"間＝門の中に日。「時間」「間」の字。"},
+ {ans:"清", r:"きよい", a:"氵", b:"青", type:"side", ex:"清＝氵（水）＋青。水がきれいなイメージで「清い」。"},
+ {ans:"聞", r:"きく", a:"門", b:"耳", type:"inside", ex:"聞＝門の中に耳。耳で「聞く」。"},
+ {ans:"思", r:"おもう", a:"田", b:"心", type:"stack", ex:"思＝田＋心。心で「思う」。"}
+];
+var ALL = [DATA0, DATA1, DATA2, DATA3];
+
+/* ============ 手書きウィジェット ============ */
+var INK_COLORS = [
+  {name:"黒", value:"#1e2a4a"},
+  {name:"青", value:"#2456d6"},
+  {name:"赤", value:"#d92c2c"},
+  {name:"緑", value:"#0d8a4d"}
+];
+function HandWidget(mountId, label){
+  var mount = document.getElementById(mountId);
+  mount.innerHTML =
+    '<div class="write-wrap">' +
+      '<div class="write-top"><span class="write-label">✏️ ' + label + '</span>' +
+        '<div class="mode-group" role="group" aria-label="書き方">' +
+          '<button type="button" class="mode-self on">自分で書く</button>' +
+          '<button type="button" class="mode-trace">なぞり書き</button>' +
+        '</div></div>' +
+      '<div class="paper"><div class="cells"></div><div class="sample"></div>' +
+        '<canvas aria-label="手書きマス"></canvas></div>' +
+      '<div class="tools">' +
+        '<button type="button" class="tool undo">↩ ひとつ戻す</button>' +
+        '<button type="button" class="tool clear">ぜんぶ消す</button>' +
+        '<button type="button" class="tool eraser" aria-pressed="false">消しゴム</button>' +
+        '<span class="colors"></span>' +
+      '</div>' +
+    '</div>';
+  this.paper = mount.querySelector(".paper");
+  this.cellsEl = mount.querySelector(".cells");
+  this.sampleEl = mount.querySelector(".sample");
+  this.canvas = mount.querySelector("canvas");
+  this.ctx = this.canvas.getContext("2d");
+  this.strokes = [];        // {color, eraser, points:[{x,y,w}]} 座標は0-1
+  this.current = null;
+  this.activePointer = null;
+  this.color = INK_COLORS[0].value;
+  this.eraserOn = false;
+  this.answer = "";
+  var self = this;
+
+  var colorsEl = mount.querySelector(".colors");
+  INK_COLORS.forEach(function(c, i){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "color-dot" + (i === 0 ? " on" : "");
+    b.style.background = c.value; b.title = c.name + "のペン";
+    b.setAttribute("aria-label", c.name + "のペン");
+    b.addEventListener("click", function(){
+      self.color = c.value; self.eraserOn = false;
+      colorsEl.querySelectorAll(".color-dot").forEach(function(d){ d.classList.remove("on"); });
+      b.classList.add("on");
+      mount.querySelector(".eraser").classList.remove("on");
+      mount.querySelector(".eraser").setAttribute("aria-pressed","false");
+    });
+    colorsEl.appendChild(b);
+  });
+  mount.querySelector(".undo").addEventListener("click", function(){
+    self.strokes.pop(); self.redraw();
+  });
+  mount.querySelector(".clear").addEventListener("click", function(){
+    self.strokes = []; self.redraw();
+  });
+  var eraserBtn = mount.querySelector(".eraser");
+  eraserBtn.addEventListener("click", function(){
+    self.eraserOn = !self.eraserOn;
+    eraserBtn.classList.toggle("on", self.eraserOn);
+    eraserBtn.setAttribute("aria-pressed", String(self.eraserOn));
+  });
+  var selfBtn = mount.querySelector(".mode-self");
+  var traceBtn = mount.querySelector(".mode-trace");
+  selfBtn.addEventListener("click", function(){
+    self.paper.classList.remove("trace");
+    selfBtn.classList.add("on"); traceBtn.classList.remove("on");
+  });
+  traceBtn.addEventListener("click", function(){
+    self.paper.classList.add("trace");
+    traceBtn.classList.add("on"); selfBtn.classList.remove("on");
+  });
+  this.selfBtn = selfBtn; this.traceBtn = traceBtn;
+
+  function pos(e){
+    var r = self.canvas.getBoundingClientRect();
+    return { x:(e.clientX - r.left) / r.width, y:(e.clientY - r.top) / r.height };
+  }
+  function widthFor(e){
+    var base = self.eraserOn ? 0.045 : 0.016;
+    if (e.pointerType === "pen" && e.pressure > 0){
+      base *= (0.55 + e.pressure * 0.9);
+    }
+    return base;
+  }
+  this.canvas.addEventListener("pointerdown", function(e){
+    if (self.activePointer !== null) return; // 2本目（手のひら等）は無視
+    e.preventDefault();
+    self.activePointer = e.pointerId;
+    try { self.canvas.setPointerCapture(e.pointerId); } catch(err){}
+    var pencilEraser = (e.buttons & 32) !== 0; // Apple Pencilの消しゴム側
+    self.current = {
+      color: self.color,
+      eraser: self.eraserOn || pencilEraser,
+      points: []
+    };
+    var p = pos(e); p.w = widthFor(e);
+    self.current.points.push(p);
+    self.strokes.push(self.current);
+    self.redraw();
+  });
+  this.canvas.addEventListener("pointermove", function(e){
+    if (self.activePointer !== e.pointerId || !self.current) return;
+    e.preventDefault();
+    var events = (e.getCoalescedEvents ? e.getCoalescedEvents() : [e]);
+    if (!events.length) events = [e];
+    events.forEach(function(ev){
+      var p = pos(ev); p.w = widthFor(ev);
+      var last = self.current.points[self.current.points.length - 1];
+      if (!last || Math.abs(p.x - last.x) + Math.abs(p.y - last.y) > 0.0015){
+        self.current.points.push(p);
+      }
+    });
+    self.redraw();
+  });
+  function end(e){
+    if (self.activePointer !== e.pointerId) return;
+    self.activePointer = null; self.current = null;
+  }
+  this.canvas.addEventListener("pointerup", end);
+  this.canvas.addEventListener("pointercancel", end);
+  this.canvas.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+
+  if (window.ResizeObserver){
+    new ResizeObserver(function(){ self.resize(); }).observe(this.paper);
+  }
+  window.addEventListener("resize", function(){ self.resize(); });
+}
+HandWidget.prototype.setQuestion = function(answer){
+  this.answer = answer;
+  this.strokes = []; this.current = null; this.activePointer = null;
+  var n = answer.length;
+  this.paper.style.setProperty("--cells", n);
+  this.paper.style.width = "min(100%, " + (n * 300) + "px)";
+  this.paper.style.aspectRatio = n + " / 1";
+  this.paper.classList.remove("revealed");
+  this.cellsEl.innerHTML = "";
+  this.sampleEl.innerHTML = "";
+  for (var i = 0; i < n; i++){
+    var c = document.createElement("div"); c.className = "cell";
+    this.cellsEl.appendChild(c);
+    var s = document.createElement("span"); s.textContent = answer[i];
+    this.sampleEl.appendChild(s);
+  }
+  this.resize();
+};
+HandWidget.prototype.resize = function(){
+  var r = this.paper.getBoundingClientRect();
+  if (r.width < 10) return;
+  var dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  this.canvas.width = Math.round(r.width * dpr);
+  this.canvas.height = Math.round(r.height * dpr);
+  this.redraw();
+};
+HandWidget.prototype.redraw = function(){
+  var ctx = this.ctx, W = this.canvas.width, H = this.canvas.height;
+  if (!W || !H) return;
+  ctx.clearRect(0, 0, W, H);
+  ctx.lineCap = "round"; ctx.lineJoin = "round";
+  var unit = H; // 線の太さは高さ基準
+  this.strokes.forEach(function(st){
+    if (!st.points.length) return;
+    ctx.globalCompositeOperation = st.eraser ? "destination-out" : "source-over";
+    ctx.strokeStyle = st.color; ctx.fillStyle = st.color;
+    if (st.points.length === 1){
+      var p = st.points[0];
+      ctx.beginPath();
+      ctx.arc(p.x * W, p.y * H, Math.max(1.5, p.w * unit / 2), 0, Math.PI * 2);
+      ctx.fill();
+      return;
+    }
+    for (var i = 1; i < st.points.length; i++){
+      var a = st.points[i - 1], b = st.points[i];
+      ctx.lineWidth = Math.max(1.5, ((a.w + b.w) / 2) * unit);
+      ctx.beginPath();
+      ctx.moveTo(a.x * W, a.y * H);
+      ctx.lineTo(b.x * W, b.y * H);
+      ctx.stroke();
+    }
+  });
+  ctx.globalCompositeOperation = "source-over";
+};
+HandWidget.prototype.reveal = function(){ this.paper.classList.add("revealed"); };
+HandWidget.prototype.hasInk = function(){ return this.strokes.length > 0; };
+
+/* ============ 共通状態 ============ */
+var widgets = [
+  new HandWidget("write0", "ここに大きく書こう"),
+  new HandWidget("write1", "ここに大きく書こう"),
+  new HandWidget("write2", "空欄のことばを書いてみよう"),
+  new HandWidget("write3", "組み立てた漢字を書こう")
+];
+var state = ALL.map(function(){ return { idx:0, stars:{}, judged:{} }; });
+
+function $(id){ return document.getElementById(id); }
+function starCount(t){ return Object.keys(state[t].stars).length; }
+function refreshStars(){
+  var total = 0;
+  for (var t = 0; t < 4; t++){
+    var n = starCount(t); total += n;
+    $("stars" + t).textContent = n + " / " + ALL[t].length;
+    $("tstars" + t).textContent = n > 0 ? "★ " + n : "";
+  }
+  $("totalStars").textContent = total;
+}
+function burst(){
+  var el = $("starBurst");
+  el.classList.remove("go");
+  void el.offsetWidth;
+  el.classList.add("go");
+}
+function setProgress(t){
+  var total = ALL[t].length;
+  $("qnum" + t).textContent = (state[t].idx + 1) + " / " + total + " 問目";
+  $("prog" + t).style.width = ((state[t].idx + 1) / total * 100) + "%";
+  $("prev" + t).disabled = state[t].idx === 0;
+  $("next" + t).textContent = state[t].idx === total - 1 ? "最初にもどる ↺" : "つぎの問題 →";
+}
+function sentenceHTML(s, ansLen){
+  var boxes = "";
+  for (var i = 0; i < ansLen; i++) boxes += "□";
+  return s.replace(/□+/, '<span class="blank">' + boxes + "</span>");
+}
+function resetJudge(t){
+  var j = $("judge" + t);
+  j.classList.remove("show");
+  j.querySelectorAll("button").forEach(function(b){
+    b.classList.remove("picked-ok", "picked-ng");
+  });
+  var judged = state[t].judged[state[t].idx];
+  if (judged){
+    j.classList.add("show");
+    j.querySelector('[data-judge="' + judged + '"]').classList.add("picked-" + judged);
+  }
+}
+function judge(t, result){
+  var idx = state[t].idx;
+  state[t].judged[idx] = result;
+  if (result === "ok"){
+    if (!state[t].stars[idx]) burst();
+    state[t].stars[idx] = true;
+  } else {
+    delete state[t].stars[idx];
+  }
+  resetJudge(t);
+  refreshStars();
+}
+for (var t0 = 0; t0 < 4; t0++){
+  (function(t){
+    $("judge" + t).querySelectorAll("button").forEach(function(b){
+      b.addEventListener("click", function(){ judge(t, b.getAttribute("data-judge")); });
+    });
+    $("prev" + t).addEventListener("click", function(){
+      if (state[t].idx > 0){ state[t].idx--; showQuestion(t); }
+    });
+    $("next" + t).addEventListener("click", function(){
+      state[t].idx = (state[t].idx + 1) % ALL[t].length;
+      showQuestion(t);
+      document.querySelector(".tabs").scrollIntoView({behavior:"smooth", block:"start"});
+    });
+  })(t0);
+}
+
+/* ============ テーマ1・2（書き取り） ============ */
+function showWriteQuestion(t){
+  var q = ALL[t][state[t].idx];
+  setProgress(t);
+  $("sent" + t).innerHTML = sentenceHTML(q.s, q.ans.length);
+  $("read" + t).textContent = "読み：" + q.r;
+  widgets[t].setQuestion(q.ans);
+  $("ansbox" + t).classList.remove("show");
+  resetJudge(t);
+}
+[0, 1].forEach(function(t){
+  $("check" + t).addEventListener("click", function(){
+    var q = ALL[t][state[t].idx];
+    widgets[t].reveal();
+    $("anstext" + t).innerHTML = "答えは <b>" + q.ans + "</b>（" + q.r + "）";
+    $("explain" + t).textContent = q.ex + " 赤い見本と自分の字を重ねて、形が合っているか見比べよう。";
+    $("ansbox" + t).classList.add("show");
+    $("judge" + t).classList.add("show");
+  });
+});
+
+/* ============ テーマ3（ことわざ） ============ */
+function showProverb(){
+  var t = 2, q = DATA2[state[t].idx];
+  setProgress(t);
+  $("sent2").innerHTML = sentenceHTML(q.s, q.ans.length);
+  $("hint2").textContent = q.kind + "だよ。空欄に入ることばを選んで、ペンでも書いてみよう。";
+  $("feedback2").textContent = ""; $("feedback2").className = "feedback";
+  var box = $("choices2"); box.innerHTML = "";
+  q.choices.forEach(function(c){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "choice"; b.textContent = c;
+    b.addEventListener("click", function(){
+      if (c === q.ans){
+        b.classList.add("correct");
+        $("feedback2").textContent = "○ せいかい！";
+        $("feedback2").className = "feedback good";
+        revealProverb();
+        judge(2, "ok");
+      } else {
+        b.classList.add("wrong");
+        $("feedback2").textContent = "× ちがうよ。場面を思い浮かべて、もう一度考えよう。";
+        $("feedback2").className = "feedback bad";
+      }
+    });
+    box.appendChild(b);
+  });
+  widgets[2].setQuestion(q.ans);
+  $("ansbox2").classList.remove("show");
+  resetJudge(2);
+}
+function revealProverb(){
+  var q = DATA2[state[2].idx];
+  widgets[2].reveal();
+  $("anstext2").innerHTML = "答えは <b>" + q.ans + "</b>";
+  $("explain2").textContent = q.ex;
+  $("ansbox2").classList.add("show");
+  $("judge2").classList.add("show");
+}
+$("check2").addEventListener("click", revealProverb);
+
+/* ============ テーマ4（組み立て） ============ */
+var buildSel = { a:null, b:null, solved:false };
+var PART_POOL = ["木","林","日","月","言","吾","女","子","山","石","田","力","生","交","亻","門","氵","青","耳","心","口","手","水","火"];
+function partOptions(correct, seed){
+  var opts = [correct];
+  var i = seed % PART_POOL.length;
+  while (opts.length < 4){
+    var cand = PART_POOL[i % PART_POOL.length];
+    if (opts.indexOf(cand) === -1) opts.push(cand);
+    i += 5;
+  }
+  // 決まった順番で混ぜる（毎回同じ並び）
+  return [opts[1], opts[3], opts[0], opts[2]];
+}
+function pvStyle(type, which){
+  if (type === "side"){
+    return which === "a"
+      ? "left:2%;top:8%;width:48%;height:84%;font-size:52cqw"
+      : "left:50%;top:8%;width:48%;height:84%;font-size:52cqw";
+  }
+  if (type === "stack"){
+    return which === "a"
+      ? "left:14%;top:0;width:72%;height:52%;font-size:56cqw"
+      : "left:14%;top:48%;width:72%;height:52%;font-size:56cqw";
+  }
+  // inside
+  return which === "a"
+    ? "left:4%;top:4%;width:92%;height:92%;font-size:88cqw"
+    : "left:27%;top:30%;width:46%;height:46%;font-size:42cqw";
+}
+function renderPreview(){
+  var q = DATA3[state[3].idx];
+  var box = $("pvParts");
+  if (buildSel.solved){
+    box.innerHTML = '<div class="pv-real">' + q.ans + "</div>";
+    return;
+  }
+  var html = "";
+  ["a", "b"].forEach(function(w){
+    var v = buildSel[w];
+    html += '<div class="pv-part' + (v ? "" : " pv-q") + '" style="' + pvStyle(q.type, w) + '">' +
+            (v || "？") + "</div>";
+  });
+  box.innerHTML = html;
+}
+function showBuild(){
+  var t = 3, q = DATA3[state[t].idx];
+  setProgress(t);
+  buildSel = { a:null, b:null, solved:false };
+  $("sent3").textContent = "「" + q.r + "」と読む漢字を作ろう";
+  var labels = {
+    side:["左の部品（へん）", "右の部品（つくり）"],
+    stack:["上の部品", "下の部品"],
+    inside:["外側の部品", "中の部品"]
+  }[q.type];
+  $("hint3").textContent = "部品を2つ選んで組み立てよう。部品の意味がヒントだよ。";
+  $("labelA3").innerHTML = labels[0] + " <span>タッチして選ぶ</span>";
+  $("labelB3").innerHTML = labels[1] + " <span>タッチして選ぶ</span>";
+  $("feedback3").textContent = ""; $("feedback3").className = "feedback";
+  $("ansbox3").classList.remove("show");
+  [["partsA3", "a", q.a, state[t].idx * 3 + 1], ["partsB3", "b", q.b, state[t].idx * 7 + 4]]
+  .forEach(function(cfg){
+    var box = $(cfg[0]); box.innerHTML = "";
+    partOptions(cfg[2], cfg[3]).forEach(function(p){
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "part"; b.textContent = p;
+      b.setAttribute("aria-label", "部品 " + p);
+      b.addEventListener("click", function(){
+        buildSel[cfg[1]] = p;
+        box.querySelectorAll(".part").forEach(function(x){ x.classList.remove("sel"); });
+        b.classList.add("sel");
+        if (!buildSel.solved) renderPreview();
+      });
+      box.appendChild(b);
+    });
+  });
+  renderPreview();
+  widgets[3].setQuestion(q.ans);
+  resetJudge(3);
+  if (state[3].judged[state[3].idx]) $("judge3").classList.add("show");
+}
+$("check3").addEventListener("click", function(){
+  var q = DATA3[state[3].idx];
+  if (!buildSel.a || !buildSel.b){
+    $("feedback3").textContent = "部品を2つとも選んでからチェックしよう。";
+    $("feedback3").className = "feedback bad";
+    return;
+  }
+  if (buildSel.a === q.a && buildSel.b === q.b){
+    buildSel.solved = true;
+    renderPreview();
+    $("feedback3").textContent = "○ せいかい！「" + q.ans + "」ができた！";
+    $("feedback3").className = "feedback good";
+    $("anstext3").innerHTML = "<b>" + q.ans + "</b>（" + q.r + "）＝ " + q.a + " ＋ " + q.b;
+    $("explain3").textContent = q.ex + " 手書きマスにペンで書いて覚えよう。";
+    $("ansbox3").classList.add("show");
+    $("judge3").classList.add("show");
+    if (!state[3].stars[state[3].idx]) burst();
+    state[3].stars[state[3].idx] = true;
+    refreshStars();
+  } else {
+    $("feedback3").textContent = "× まだちがうよ。部品の意味から考えてみよう。";
+    $("feedback3").className = "feedback bad";
+  }
+});
+
+/* ============ タブ切り替え ============ */
+function showQuestion(t){
+  if (t === 0 || t === 1) showWriteQuestion(t);
+  else if (t === 2) showProverb();
+  else showBuild();
+}
+document.querySelectorAll(".tab").forEach(function(tab){
+  tab.addEventListener("click", function(){
+    var t = Number(tab.getAttribute("data-tab"));
+    document.querySelectorAll(".tab").forEach(function(x){
+      x.setAttribute("aria-selected", String(x === tab));
+    });
+    for (var i = 0; i < 4; i++){
+      $("panel" + i).classList.toggle("active", i === t);
+    }
+    widgets[t].resize();
+  });
+});
+
+/* 初期表示 */
+showQuestion(0); showQuestion(1); showQuestion(2); showQuestion(3);
+refreshStars();
+</script>
+
+<style>#haru-home-link{position:fixed;left:12px;bottom:12px;z-index:9999;background:#333;color:#fff;text-decoration:none;font-weight:800;font-size:17px;padding:12px 20px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.35);font-family:"Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif}#haru-home-link:active{transform:translateY(2px)}</style>
+<a id="haru-home-link" href="index.html">🏠 ホーム</a>
+<script>(function(){var map={"douon": "button.tab[data-tab=\"0\"]", "kanji": "button.tab[data-tab=\"1\"]", "kotowaza": "button.tab[data-tab=\"2\"]", "kumitate": "button.tab[data-tab=\"3\"]"};function go(){var h=(location.hash||"").replace("#","");var sel=map[h];if(!sel)return;var el=document.querySelector(sel);if(el)el.click();}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(go,50)});else setTimeout(go,50);window.addEventListener("hashchange",go);})();</script>
+</body>
+</html>
