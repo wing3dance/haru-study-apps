@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>算数の単元｜学習アプリ</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; padding: 20px 16px 48px;
+    font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif;
+    background: #fff7e6; color: #333; min-height: 100vh;
+  }
+  @media (prefers-color-scheme: dark) {
+    body { background: #1c1a26; color: #f2f0ea; }
+    a.unit { background: #38344c !important; }
+    .crumb, p.sub { color: #b8b4c8 !important; }
+  }
+  .crumb { max-width: 860px; margin: 0 auto 14px; font-size: clamp(16px, 3.5vw, 20px); font-weight: 800; color: #555; }
+  .crumb a { color: inherit; text-decoration: none; }
+  .crumb .sep { margin: 0 8px; opacity: .5; }
+  .head { max-width: 860px; margin: 0 auto 18px; border-radius: 24px; color: #fff; padding: 24px; box-shadow: 0 6px 0 rgba(0,0,0,.18); background: #3a7bd5; }
+  .head .emoji { font-size: 44px; line-height: 1; }
+  .head .name { font-size: clamp(30px, 5vw, 38px); font-weight: 800; margin: 8px 0 4px; }
+  .head .desc { font-size: clamp(15px, 3.2vw, 18px); opacity: .95; }
+  p.sub { max-width: 860px; margin: 0 auto 14px; font-size: clamp(16px, 3.5vw, 20px); font-weight: 800; color: #666; }
+  .units { max-width: 860px; margin: 0 auto; }
+  a.unit {
+    display: flex; align-items: center; gap: 12px; text-decoration: none;
+    background: #fff; border: 3px solid #2a5fa8; color: #2a5fa8; border-radius: 18px;
+    padding: 20px 18px; margin-bottom: 14px; font-size: clamp(20px, 4.2vw, 26px); font-weight: 800;
+    min-height: 80px;
+  }
+  a.unit:active { transform: translateY(2px); }
+  a.unit .arrow { margin-left: auto; font-size: 26px; }
+  a.unit small { display: block; font-size: 15px; font-weight: 700; opacity: .75; margin-top: 2px; }
+  a.home {
+    display: inline-block; margin-top: 10px; background: #333; color: #fff; text-decoration: none;
+    font-weight: 800; font-size: 18px; padding: 14px 24px; border-radius: 999px;
+  }
+  .homewrap { max-width: 860px; margin: 0 auto; }
+</style>
+</head>
+<body>
+  <nav class="crumb" aria-label="現在地"><a href="../index.html">🏠 ホーム</a><span class="sep">＞</span><span>🔢 算数</span></nav>
+  <div class="head">
+    <div class="emoji">🔢</div>
+    <div class="name">算数</div>
+    <div class="desc">計算アプリ（タッチペン）</div>
+  </div>
+  <p class="sub">単元をタッチしてスタート！</p>
+  <div class="units" id="units"></div>
+  <div class="homewrap"><a class="home" href="../index.html">🏠 ホームにもどる</a></div>
+
+<script src="../assets/units-data.js"></script>
+<script>
+(function () {
+  var subject = (window.STUDY_SUBJECTS || []).filter(function (s) { return s.id === 'sansu'; })[0];
+  var wrap = document.getElementById('units');
+  if (!subject) return;
+  subject.units.forEach(function (u) {
+    var a = document.createElement('a');
+    a.className = 'unit';
+    a.href = '../units/' + u.id + '.html';
+    a.innerHTML = '<span></span><span class="arrow">▶</span>';
+    var label = a.querySelector('span');
+    label.textContent = u.emoji + ' ' + u.name;
+    var small = document.createElement('small');
+    small.textContent = u.desc;
+    label.appendChild(small);
+    wrap.appendChild(a);
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1165 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>年表ならべ｜社会 学習アプリ</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #e9f0f8;
+        --card: #ffffff;
+        --card-soft: #f3f7fc;
+        --ink: #1c2b3a;
+        --muted: #54687c;
+        --line: #cfdeec;
+        --meiji: #2563eb;
+        --meiji-bg: #dbeafe;
+        --taisho: #e8590c;
+        --taisho-bg: #ffe8d6;
+        --showa: #7c3aed;
+        --showa-bg: #ede9fe;
+        --good: #15803d;
+        --good-bg: #dcfce7;
+        --bad: #dc2626;
+        --bad-bg: #fee2e2;
+        --warn-bg: #fff4e0;
+        --accent: #0e7490;
+        --accent-bg: #cffafe;
+        --shadow: 0 3px 10px rgba(28, 60, 100, 0.12);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0e1622;
+          --card: #1b2839;
+          --card-soft: #22334a;
+          --ink: #e6eef7;
+          --muted: #a7bccd;
+          --line: #33465e;
+          --meiji: #60a5fa;
+          --meiji-bg: #1e3a5f;
+          --taisho: #fb923c;
+          --taisho-bg: #4a2c14;
+          --showa: #a78bfa;
+          --showa-bg: #35255e;
+          --good: #4ade80;
+          --good-bg: #14532d;
+          --bad: #f87171;
+          --bad-bg: #5b1d1d;
+          --warn-bg: #4a3510;
+          --accent: #22d3ee;
+          --accent-bg: #164e63;
+          --shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif;
+        font-size: 18px;
+        line-height: 1.55;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      button { font: inherit; cursor: pointer; color: inherit; }
+      button:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+      .wrap { max-width: 880px; margin: 0 auto; padding: 18px 14px 40px; }
+
+      .lead { font-size: 1.12rem; font-weight: 700; margin: 4px 2px 14px; }
+      .lead .sub { display: block; font-size: 0.92rem; font-weight: 500; color: var(--muted); margin-top: 4px; }
+
+      /* ---------- tabs ---------- */
+      .tabs {
+        position: sticky; top: 0; z-index: 30;
+        display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+        background: var(--bg); padding: 10px 0 12px;
+      }
+      .tab {
+        min-height: 58px; border: 3px solid var(--line); border-radius: 16px;
+        background: var(--card); font-weight: 800; font-size: 1.02rem; padding: 6px 4px;
+        box-shadow: var(--shadow);
+      }
+      .tab small { display: block; font-size: 0.72rem; font-weight: 700; color: var(--muted); }
+      .tab[aria-selected="true"] { border-color: var(--accent); background: var(--accent-bg); }
+      .tab[aria-selected="true"] small { color: inherit; }
+
+      .panel { display: none; }
+      .panel.active { display: block; }
+
+      .motto {
+        background: var(--warn-bg); border: 2px dashed var(--taisho);
+        border-radius: 16px; padding: 12px 16px; margin: 6px 0 14px;
+        font-weight: 800; font-size: 1.05rem;
+      }
+      .motto .tag {
+        display: inline-block; background: var(--taisho); color: #fff;
+        border-radius: 999px; padding: 1px 12px; font-size: 0.8rem; margin-right: 8px;
+        vertical-align: 2px;
+      }
+      @media (prefers-color-scheme: dark) { .motto .tag { color: #1c2b3a; } }
+
+      .howto { color: var(--muted); font-size: 0.95rem; margin: 0 2px 12px; }
+      .howto b { color: var(--ink); }
+
+      .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+      .chip {
+        min-height: 48px; padding: 8px 18px; border-radius: 999px;
+        border: 2.5px solid var(--line); background: var(--card); font-weight: 800;
+      }
+      .chip[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-bg); }
+
+      .controls { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 6px; }
+      .btn {
+        min-height: 56px; padding: 10px 26px; border-radius: 16px; border: none;
+        font-weight: 800; font-size: 1.05rem; box-shadow: var(--shadow);
+      }
+      .btn-main { background: var(--accent); color: #fff; }
+      @media (prefers-color-scheme: dark) { .btn-main { color: #082f3a; } }
+      .btn-sub { background: var(--card); border: 2.5px solid var(--line); box-shadow: none; }
+
+      .banner {
+        display: none; border-radius: 16px; padding: 14px 18px; margin: 14px 0 4px;
+        font-weight: 800; font-size: 1.05rem;
+      }
+      .banner.show { display: block; }
+      .banner.good { background: var(--good-bg); border: 2.5px solid var(--good); }
+      .banner.retry { background: var(--warn-bg); border: 2.5px solid var(--taisho); }
+
+      /* ---------- timeline ---------- */
+      .legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 0 2px 12px; font-weight: 700; font-size: 0.92rem; }
+      .legend span::before {
+        content: ""; display: inline-block; width: 16px; height: 16px; border-radius: 5px;
+        margin-right: 6px; vertical-align: -2px;
+      }
+      .legend .l-meiji::before { background: var(--meiji); }
+      .legend .l-taisho::before { background: var(--taisho); }
+      .legend .l-showa::before { background: var(--showa); }
+
+      .axis-note { display: flex; justify-content: space-between; color: var(--muted); font-weight: 800; font-size: 0.9rem; margin: 0 4px 6px; }
+      .tlist { display: flex; flex-direction: column; gap: 10px; }
+      .tcard {
+        display: flex; align-items: stretch; gap: 0;
+        background: var(--card); border: 2.5px solid var(--line); border-radius: 16px;
+        box-shadow: var(--shadow); overflow: hidden; position: relative;
+      }
+      .tcard .band { width: 14px; flex: 0 0 14px; }
+      .tcard.era-meiji .band { background: var(--meiji); }
+      .tcard.era-taisho .band { background: var(--taisho); }
+      .tcard.era-showa .band { background: var(--showa); }
+      .tcard .grip {
+        flex: 0 0 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+        touch-action: none; cursor: grab; background: var(--card-soft);
+        border: none; padding: 0; min-height: 64px;
+      }
+      .tcard .grip i { display: block; width: 24px; height: 4px; border-radius: 2px; background: var(--muted); }
+      .tcard.dragging { z-index: 5; box-shadow: 0 12px 26px rgba(20, 50, 90, 0.35); border-color: var(--accent); }
+      .tcard.dragging .grip { cursor: grabbing; }
+      .tcard.drop-target { outline: 3px dashed var(--accent); outline-offset: -3px; }
+      .tcard .body { flex: 1 1 auto; padding: 10px 12px; min-width: 0; }
+      .tcard .name { font-weight: 800; font-size: 1.12rem; }
+      .tcard .era-chip {
+        display: inline-block; font-size: 0.72rem; font-weight: 800; border-radius: 999px;
+        padding: 0 10px; margin-right: 8px; vertical-align: 3px;
+      }
+      .era-meiji .era-chip { background: var(--meiji-bg); color: var(--meiji); }
+      .era-taisho .era-chip { background: var(--taisho-bg); color: var(--taisho); }
+      .era-showa .era-chip { background: var(--showa-bg); color: var(--showa); }
+      .tcard .desc { color: var(--muted); font-size: 0.92rem; }
+      .tcard .hint { display: none; margin-top: 6px; font-size: 0.92rem; font-weight: 700; color: var(--bad); }
+      .tcard.wrong .hint { display: block; }
+      .tcard .year {
+        align-self: center; flex: 0 0 auto; margin-right: 8px;
+        font-weight: 800; font-size: 1.05rem; border-radius: 12px; padding: 6px 12px;
+        background: var(--card-soft); color: var(--muted); min-width: 76px; text-align: center;
+      }
+      .tcard.correct { border-color: var(--good); }
+      .tcard.correct .year { background: var(--good-bg); color: var(--good); }
+      .tcard.wrong { border-color: var(--bad); }
+      .tcard.wrong .year { background: var(--bad-bg); color: var(--bad); }
+      .tcard .mark { font-size: 1.25rem; font-weight: 800; margin-left: 6px; }
+      .tcard.correct .mark { color: var(--good); }
+      .tcard.wrong .mark { color: var(--bad); }
+      .tcard .moves { flex: 0 0 52px; display: flex; flex-direction: column; }
+      .tcard .moves button {
+        flex: 1; border: none; background: var(--card-soft); font-size: 1.05rem; font-weight: 800;
+        color: var(--muted); min-height: 36px; padding: 0;
+      }
+      .tcard .moves button:active { background: var(--accent-bg); color: var(--ink); }
+      .tcard .moves button:disabled { opacity: 0.3; }
+
+      /* ---------- flow ---------- */
+      .flow-title { font-size: 1.2rem; font-weight: 800; margin: 2px 2px 12px; }
+      .steps { display: flex; flex-direction: column; align-items: stretch; }
+      .step {
+        background: var(--card); border: 2.5px solid var(--line); border-radius: 16px;
+        box-shadow: var(--shadow); padding: 12px 16px; text-align: left; width: 100%;
+      }
+      .step .step-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+      .step .num {
+        flex: 0 0 auto; width: 34px; height: 34px; border-radius: 50%;
+        background: var(--accent); color: #fff; font-weight: 800;
+        display: inline-flex; align-items: center; justify-content: center; align-self: center;
+      }
+      @media (prefers-color-scheme: dark) { .step .num { color: #082f3a; } }
+      .step .step-text { font-weight: 800; font-size: 1.1rem; }
+      .step .step-sub { color: var(--muted); font-size: 0.93rem; margin-top: 2px; }
+      .step.given { background: var(--card-soft); }
+      .step.slot { border-style: dashed; border-color: var(--accent); min-height: 72px; }
+      .step.slot .placeholder { color: var(--accent); font-weight: 800; font-size: 1.02rem; }
+      .step.slot.filled { border-style: solid; background: var(--accent-bg); }
+      .step.slot.correct { border-color: var(--good); background: var(--good-bg); }
+      .step.slot.wrong { border-color: var(--bad); background: var(--bad-bg); }
+      .step .return-note { font-size: 0.8rem; color: var(--muted); font-weight: 700; }
+      .why-btn {
+        margin-top: 8px; min-height: 44px; padding: 6px 18px; border-radius: 999px;
+        border: 2.5px solid var(--taisho); background: var(--card); color: var(--taisho); font-weight: 800;
+      }
+      .why-text {
+        display: none; margin-top: 10px; background: var(--warn-bg);
+        border-radius: 12px; padding: 10px 14px; font-weight: 700; font-size: 0.98rem;
+      }
+      .why-text.show { display: block; }
+      .arrow { text-align: center; font-size: 1.5rem; font-weight: 800; color: var(--accent); line-height: 1.25; padding: 2px 0; }
+
+      .bank-label { font-weight: 800; margin: 20px 2px 10px; }
+      .bank { display: flex; flex-wrap: wrap; gap: 10px; }
+      .bank-card {
+        min-height: 56px; padding: 10px 18px; border-radius: 14px; text-align: left;
+        border: 2.5px solid var(--line); background: var(--card); font-weight: 800;
+        box-shadow: var(--shadow);
+      }
+      .bank-card small { display: block; font-weight: 500; color: var(--muted); font-size: 0.85rem; }
+      .bank-card.selected { border-color: var(--accent); background: var(--accent-bg); transform: translateY(-3px); }
+      .bank-empty { color: var(--muted); font-weight: 700; }
+
+      /* ---------- matching ---------- */
+      .match-grid { display: grid; grid-template-columns: 1fr 1.25fr; gap: 12px; align-items: start; }
+      .match-col { display: flex; flex-direction: column; gap: 10px; }
+      .match-col h3 { margin: 0 2px 2px; font-size: 0.95rem; color: var(--muted); }
+      .mcard {
+        min-height: 62px; padding: 10px 14px; border-radius: 14px; text-align: left;
+        border: 2.5px solid var(--line); background: var(--card); font-weight: 800;
+        box-shadow: var(--shadow); width: 100%;
+      }
+      .mcard small { display: block; font-weight: 500; color: var(--muted); font-size: 0.85rem; }
+      .mcard.selected { border-color: var(--accent); background: var(--accent-bg); }
+      .mcard.matched { border-color: var(--good); background: var(--good-bg); box-shadow: none; }
+      .mcard.matched small { color: inherit; }
+      .mcard.shake { animation: shake 0.4s; border-color: var(--bad); }
+      @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        25% { transform: translateX(-6px); }
+        75% { transform: translateX(6px); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .mcard.shake { animation: none; }
+        .bank-card.selected { transform: none; }
+      }
+      .explain {
+        display: none; margin-top: 16px; background: var(--good-bg);
+        border: 2.5px solid var(--good); border-radius: 16px; padding: 12px 16px; font-weight: 700;
+      }
+      .explain.show { display: block; }
+      .progress { font-weight: 800; margin: 14px 2px 0; }
+
+      /* ---------- quiz ---------- */
+      .quiz { margin-top: 34px; border-top: 3px solid var(--line); padding-top: 20px; }
+      .quiz h2 { font-size: 1.25rem; margin: 0 2px 4px; }
+      .quiz .quiz-note { color: var(--muted); margin: 0 2px 16px; font-size: 0.95rem; }
+      .qcard {
+        background: var(--card); border: 2.5px solid var(--line); border-radius: 16px;
+        box-shadow: var(--shadow); padding: 16px; margin-bottom: 16px;
+      }
+      .qcard .q-text { font-weight: 800; font-size: 1.08rem; margin: 0 0 12px; }
+      .qcard .q-text .q-num { color: var(--accent); margin-right: 8px; }
+      .choices { display: flex; flex-direction: column; gap: 10px; }
+      .choice {
+        min-height: 56px; padding: 10px 16px; border-radius: 14px; text-align: left;
+        border: 2.5px solid var(--line); background: var(--card-soft); font-weight: 700;
+      }
+      .choice .c-mark { font-weight: 800; margin-right: 8px; }
+      .choice.correct { border-color: var(--good); background: var(--good-bg); }
+      .choice.wrong { border-color: var(--bad); background: var(--bad-bg); }
+      .choice:disabled { cursor: default; opacity: 0.85; }
+      .q-why { display: none; margin-top: 12px; font-weight: 700; background: var(--warn-bg); border-radius: 12px; padding: 10px 14px; }
+      .q-why.show { display: block; }
+      .quiz-score { font-weight: 800; font-size: 1.05rem; margin: 4px 2px 0; }
+
+      .recap {
+        margin-top: 36px; background: var(--card); border: 2.5px solid var(--line);
+        border-radius: 16px; box-shadow: var(--shadow); padding: 16px 18px;
+      }
+      .recap h2 { font-size: 1.15rem; margin: 0 0 10px; }
+      .recap ul { margin: 0; padding-left: 1.2em; font-weight: 700; }
+      .recap li { margin: 6px 0; }
+
+      @media (max-width: 560px) {
+        body { font-size: 17px; }
+        .tab { font-size: 0.95rem; }
+        .tcard .year { min-width: 64px; padding: 6px 8px; font-size: 0.95rem; }
+        .tcard .grip { flex-basis: 46px; }
+        .tcard .moves { flex-basis: 46px; }
+        .match-grid { grid-template-columns: 1fr 1.15fr; gap: 9px; }
+        .mcard { padding: 9px 11px; }
+      }
+    </style>
+  
+<style id="haru-unit-style">
+  html{visibility:hidden}
+  .tabs,#tabs{display:none !important}
+  #haru-crumb{max-width:960px;margin:10px auto 4px;padding:0 16px;font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;font-size:clamp(16px,3.5vw,20px);font-weight:800;color:#555}
+  #haru-crumb a{color:inherit;text-decoration:none}
+  #haru-crumb .sep{margin:0 8px;opacity:.5}
+  @media (prefers-color-scheme: dark){ #haru-crumb{color:#b8b4c8} }
+
+  .panel{display:none !important}
+  #panel-timeline{display:block !important}
+</style>
+<noscript><style>html{visibility:visible}</style></noscript>
+</head>
+  <body>
+<nav id="haru-crumb" aria-label="現在地"><a href="../index.html">🏠 ホーム</a><span class="sep">＞</span><a href="../subjects/shakai.html">🏯 社会</a><span class="sep">＞</span><span>📜 年表ならべ</span></nav>
+    <main class="wrap">
+      <p class="lead">
+        明治→大正→昭和の出来事を、指で動かして「流れ」でつかもう。
+        <span class="sub">用語を丸暗記するのではなく、出来事の順番と「なぜ起きたか」の上に用語を置く練習だよ。</span>
+      </p>
+
+      <nav class="tabs" role="tablist" aria-label="テーマ切り替え">
+        <button class="tab" role="tab" id="tab-timeline" aria-selected="true" aria-controls="panel-timeline" data-panel="timeline">
+          年表ならべ<small>出来事を時代順に</small>
+        </button>
+        <button class="tab" role="tab" id="tab-flow" aria-selected="false" aria-controls="panel-flow" data-panel="flow">
+          因果の流れ<small>なぜ？をつなげる</small>
+        </button>
+        <button class="tab" role="tab" id="tab-match" aria-selected="false" aria-controls="panel-match" data-panel="match">
+          人物マッチ<small>人物と出来事のペア</small>
+        </button>
+      </nav>
+
+      <!-- ============ 1. 年表ならべ ============ -->
+      <section class="panel active" id="panel-timeline" role="tabpanel" aria-labelledby="tab-timeline">
+        <div class="motto"><span class="tag">合言葉</span>年号は出来事とペアで思い出す。「1923震災 → 1925あめとむち」</div>
+        <p class="howto">
+          カードの<b>左のはし（≡）をつかんで上下にドラッグ</b>するか、右の<b>▲▼ボタン</b>で動かして、古い順（上）から新しい順（下）に並べよう。
+          年号は隠れているよ。並べ終わったら「こたえ合わせ」を押そう。正しい位置のカードには年号が表示されるよ。
+        </p>
+        <div class="chips" id="set-chips" role="group" aria-label="時代セットの選択"></div>
+        <div class="legend" aria-hidden="true">
+          <span class="l-meiji">明治（1868〜1912）</span>
+          <span class="l-taisho">大正（1912〜1926）</span>
+          <span class="l-showa">昭和（1926〜）</span>
+        </div>
+        <div class="axis-note"><span>↑ 古い</span><span>新しい ↓</span></div>
+        <div class="tlist" id="tlist"></div>
+        <div class="banner" id="timeline-banner" role="status"></div>
+        <div class="controls">
+          <button class="btn btn-main" id="timeline-check">こたえ合わせ</button>
+          <button class="btn btn-sub" id="timeline-shuffle">シャッフルしてやり直す</button>
+        </div>
+        <div class="quiz" id="quiz-timeline"></div>
+      </section>
+
+      <!-- ============ 2. 因果の流れ ============ -->
+      <section class="panel" id="panel-flow" role="tabpanel" aria-labelledby="tab-flow">
+        <div class="motto"><span class="tag">合言葉</span>「なぜ？」を3回つなげると、理由1文が書けるようになる。</div>
+        <p class="howto">
+          下のカードを<b>タップして選んでから</b>、流れの中の<b>空いている場所をタップ</b>すると、カードが入るよ。
+          入れたカードをもう一度タップすると、下に戻るよ。各ステップの<b>「なぜ？」ボタン</b>を押すと、理由が一言で表示されるよ。
+        </p>
+        <div class="chips" id="flow-chips" role="group" aria-label="流れの選択"></div>
+        <h2 class="flow-title" id="flow-title"></h2>
+        <div class="steps" id="flow-steps"></div>
+        <p class="bank-label">入れるカード（タップで選ぶ）</p>
+        <div class="bank" id="flow-bank"></div>
+        <div class="banner" id="flow-banner" role="status"></div>
+        <div class="controls">
+          <button class="btn btn-main" id="flow-check">こたえ合わせ</button>
+          <button class="btn btn-sub" id="flow-reset">やり直す</button>
+        </div>
+        <div class="quiz" id="quiz-flow"></div>
+      </section>
+
+      <!-- ============ 3. 人物マッチ ============ -->
+      <section class="panel" id="panel-match" role="tabpanel" aria-labelledby="tab-match">
+        <div class="motto"><span class="tag">合言葉</span>人物の名前は、「その人が何をしたか」とセットで覚える。</div>
+        <p class="howto">
+          左の<b>人物カードをタップ</b>してから、右の<b>出来事カードをタップ</b>すると、ペアかどうかが分かるよ。
+          正しいペアは緑色になって、その人物の説明が下に表示されるよ。
+        </p>
+        <div class="chips" id="match-chips" role="group" aria-label="ラウンドの選択"></div>
+        <div class="match-grid">
+          <div class="match-col">
+            <h3>人物</h3>
+            <div class="match-col" id="match-people"></div>
+          </div>
+          <div class="match-col">
+            <h3>その人がしたこと</h3>
+            <div class="match-col" id="match-events"></div>
+          </div>
+        </div>
+        <p class="progress" id="match-progress" role="status"></p>
+        <div class="explain" id="match-explain" role="status"></div>
+        <div class="banner" id="match-banner" role="status"></div>
+        <div class="controls">
+          <button class="btn btn-sub" id="match-reset">シャッフルしてやり直す</button>
+        </div>
+        <div class="quiz" id="quiz-match"></div>
+      </section>
+
+      <section class="recap">
+        <h2>3つの合言葉まとめ</h2>
+        <ul>
+          <li>年表：年号は出来事とペアで。「1923震災 → 1925あめとむち」</li>
+          <li>因果：「なぜ？」を3回つなげると、理由1文が書ける。</li>
+          <li>人物：名前は「その人が何をしたか」とセットで覚える。</li>
+        </ul>
+      </section>
+    </main>
+
+    <script>
+      "use strict";
+
+      function shuffle(arr) {
+        var a = arr.slice();
+        for (var i = a.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var t = a[i]; a[i] = a[j]; a[j] = t;
+        }
+        return a;
+      }
+      function el(tag, cls, text) {
+        var e = document.createElement(tag);
+        if (cls) e.className = cls;
+        if (text != null) e.textContent = text;
+        return e;
+      }
+
+      /* ================= tabs ================= */
+      var tabs = document.querySelectorAll(".tab");
+      tabs.forEach(function (tab) {
+        tab.addEventListener("click", function () {
+          tabs.forEach(function (t) { t.setAttribute("aria-selected", t === tab ? "true" : "false"); });
+          document.querySelectorAll(".panel").forEach(function (p) { p.classList.remove("active"); });
+          document.getElementById("panel-" + tab.dataset.panel).classList.add("active");
+          window.scrollTo({ top: 0 });
+        });
+      });
+
+      /* ================= 1. timeline ================= */
+      var ERA_LABEL = { meiji: "明治", taisho: "大正", showa: "昭和" };
+      var EVENTS = [
+        { id: "iwakura",    year: 1871, era: "meiji",  name: "岩倉使節団",            desc: "明治政府が欧米へ送った使節団",                 hint: "ヒント：明治が始まってすぐ、条約改正の準備のために欧米へ行ったよ。" },
+        { id: "niccho",     year: 1876, era: "meiji",  name: "日朝修好条規",          desc: "日本が朝鮮を開国させた条約",                   hint: "ヒント：岩倉使節団のあと、日本は朝鮮と条約を結んで開国させたよ。" },
+        { id: "rokumeikan", year: 1883, era: "meiji",  name: "鹿鳴館",                desc: "欧化政策のシンボルになった建物",               hint: "ヒント：条約改正を目指して欧米の文化を取り入れた時代の建物だよ。" },
+        { id: "normanton",  year: 1886, era: "meiji",  name: "ノルマントン号事件",    desc: "領事裁判権の問題が明らかになった事件",         hint: "ヒント：鹿鳴館の時代に起きた事件で、条約改正の必要がはっきりしたよ。" },
+        { id: "nisshin",    year: 1894, era: "meiji",  name: "日清戦争",              desc: "日本が朝鮮をめぐって清と戦った戦争",           hint: "ヒント：陸奥宗光が領事裁判権を撤廃したのも同じ1894年だよ。" },
+        { id: "sangoku",    year: 1895, era: "meiji",  name: "三国干渉",              desc: "ロシアなど3国が遼東半島を返させた",            hint: "ヒント：日清戦争が終わったすぐあとに起きたよ。" },
+        { id: "nichiei",    year: 1902, era: "meiji",  name: "日英同盟",              desc: "日本がロシアに対抗してイギリスと結んだ同盟",   hint: "ヒント：ロシアと戦う前に、日本はイギリスと同盟を結んだよ。" },
+        { id: "nichiro",    year: 1904, era: "meiji",  name: "日露戦争",              desc: "日本がロシアと戦った戦争",                     hint: "ヒント：日英同盟を結んだあと、日本はロシアと戦ったよ。" },
+        { id: "kankoku",    year: 1910, era: "meiji",  name: "韓国併合",              desc: "日本が朝鮮を植民地にした",                     hint: "ヒント：日露戦争のあと、日本は朝鮮を植民地にしたよ。明治の終わりごろだね。" },
+        { id: "sarajevo",   year: 1914, era: "taisho", name: "サラエボ事件",          desc: "オーストリアの皇太子が暗殺された事件",         hint: "ヒント：この事件が、第一次世界大戦が始まるきっかけになったよ。" },
+        { id: "nijuichi",   year: 1915, era: "taisho", name: "二十一カ条の要求",      desc: "日本が中国に出した要求（条約ではない）",       hint: "ヒント：第一次世界大戦の最中に、日本は中国へ要求を出したよ。「条約」ではなく「要求」がポイント。" },
+        { id: "russia",     year: 1917, era: "taisho", name: "ロシア革命",            desc: "世界で初めて社会主義の国が生まれた",           hint: "ヒント：第一次世界大戦の途中で起きたよ。このあとシベリア出兵につながるね。" },
+        { id: "kome",       year: 1918, era: "taisho", name: "米騒動",                desc: "米の値上がりに人々が怒って起きた騒動",         hint: "ヒント：シベリア出兵と同じ1918年。米の買い占めで値段が上がったよ。" },
+        { id: "siberia",    year: 1918, era: "taisho", name: "シベリア出兵",          desc: "日本がロシアのシベリアへ兵士を送った",         hint: "ヒント：ロシア革命のあと、日本はシベリアへ兵士を送ったよ。米騒動と同じ年だね。" },
+        { id: "sanichi",    year: 1919, era: "taisho", name: "三・一独立運動",        desc: "朝鮮の人々が独立を求めた運動",                 hint: "ヒント：五・四運動と同じ1919年。朝鮮で起きた運動だよ。" },
+        { id: "goshi",      year: 1919, era: "taisho", name: "五・四運動",            desc: "中国の人々が日本の要求に反対した運動",         hint: "ヒント：三・一独立運動と同じ1919年。中国で起きた運動だよ。" },
+        { id: "shinsai",    year: 1923, era: "taisho", name: "関東大震災",            desc: "東京が焼け野原になった大地震",                 hint: "ヒント：普通選挙法（1925年）より2年前に起きたよ。「1923震災」が先だね。" },
+        { id: "futsuu",     year: 1925, era: "taisho", name: "普通選挙法・治安維持法", desc: "「あめ」と「むち」の2つの法律",               hint: "ヒント：関東大震災（1923年）の2年後だよ。「1925あめとむち」だね。" },
+        { id: "kyoko",      year: 1929, era: "showa",  name: "世界恐慌",              desc: "アメリカから世界中に広がった不景気",           hint: "ヒント：昭和のはじめに起きたよ。この不景気が満州事変の背景になるね。" },
+        { id: "manshu-jihen", year: 1931, era: "showa", name: "満州事変",             desc: "関東軍が満州で起こした事件",                   hint: "ヒント：世界恐慌のあとに起きたよ。翌年に満州国がつくられるね。" },
+        { id: "manshu-koku",  year: 1932, era: "showa", name: "満州国",               desc: "日本が満州につくった国",                       hint: "ヒント：満州事変の翌年につくられたよ。" },
+        { id: "renmei",     year: 1933, era: "showa",  name: "国際連盟脱退",          desc: "日本が国際連盟を抜けた",                       hint: "ヒント：満州国が認められなかったため、その翌年に日本は脱退したよ。" },
+        { id: "sodoin",     year: 1938, era: "showa",  name: "国家総動員法",          desc: "戦争のために人や物を動員できる法律",           hint: "ヒント：戦争の時代の法律で1938年。治安維持法（1925年）と混同しないようにね。" }
+      ];
+      var EVENT_BY_ID = {};
+      EVENTS.forEach(function (e) { EVENT_BY_ID[e.id] = e; });
+
+      var SETS = [
+        { id: "meiji",  label: "明治セット" },
+        { id: "taisho", label: "大正セット" },
+        { id: "showa",  label: "昭和セット" },
+        { id: "all",    label: "ぜんぶチャレンジ" }
+      ];
+      var tl = { set: "taisho", order: [], checked: false, correct: {} };
+
+      function setIds(setId) {
+        return EVENTS.filter(function (e) { return setId === "all" || e.era === setId; })
+                     .map(function (e) { return e.id; });
+      }
+      function shuffledOrder(setId) {
+        var ids = setIds(setId);
+        var sorted = ids.slice().sort(function (a, b) { return EVENT_BY_ID[a].year - EVENT_BY_ID[b].year; });
+        var out = shuffle(ids);
+        var guard = 0;
+        while (out.join() === sorted.join() && guard++ < 20) out = shuffle(ids);
+        return out;
+      }
+
+      var setChips = document.getElementById("set-chips");
+      SETS.forEach(function (s) {
+        var b = el("button", "chip", s.label);
+        b.setAttribute("aria-pressed", s.id === tl.set ? "true" : "false");
+        b.addEventListener("click", function () {
+          tl.set = s.id;
+          setChips.querySelectorAll(".chip").forEach(function (c) { c.setAttribute("aria-pressed", "false"); });
+          b.setAttribute("aria-pressed", "true");
+          resetTimeline();
+        });
+        setChips.appendChild(b);
+      });
+
+      var tlist = document.getElementById("tlist");
+      var tlBanner = document.getElementById("timeline-banner");
+
+      function resetTimeline() {
+        tl.order = shuffledOrder(tl.set);
+        tl.checked = false;
+        tl.correct = {};
+        tlBanner.className = "banner";
+        tlBanner.textContent = "";
+        renderTimeline();
+      }
+
+      function renderTimeline() {
+        tlist.innerHTML = "";
+        tl.order.forEach(function (id, idx) {
+          var ev = EVENT_BY_ID[id];
+          var card = el("div", "tcard era-" + ev.era);
+          card.dataset.id = id;
+          if (tl.checked) card.classList.add(tl.correct[id] ? "correct" : "wrong");
+
+          card.appendChild(el("div", "band"));
+
+          var grip = el("button", "grip");
+          grip.setAttribute("aria-label", ev.name + "のカードをつかんで動かす");
+          grip.appendChild(el("i")); grip.appendChild(el("i")); grip.appendChild(el("i"));
+          attachDrag(grip, card, idx);
+          card.appendChild(grip);
+
+          var body = el("div", "body");
+          var nameLine = el("div", "name");
+          nameLine.appendChild(el("span", "era-chip", ERA_LABEL[ev.era]));
+          nameLine.appendChild(document.createTextNode(ev.name));
+          if (tl.checked) nameLine.appendChild(el("span", "mark", tl.correct[id] ? "○" : "×"));
+          body.appendChild(nameLine);
+          body.appendChild(el("div", "desc", ev.desc));
+          body.appendChild(el("div", "hint", ev.hint));
+          card.appendChild(body);
+
+          var year = el("div", "year",
+            tl.checked && tl.correct[id] ? ev.year + "年" : "？年");
+          card.appendChild(year);
+
+          var moves = el("div", "moves");
+          var up = el("button", null, "▲");
+          up.setAttribute("aria-label", ev.name + "を1つ上へ動かす");
+          up.disabled = idx === 0;
+          up.addEventListener("click", function () { moveCard(idx, idx - 1); });
+          var down = el("button", null, "▼");
+          down.setAttribute("aria-label", ev.name + "を1つ下へ動かす");
+          down.disabled = idx === tl.order.length - 1;
+          down.addEventListener("click", function () { moveCard(idx, idx + 1); });
+          moves.appendChild(up); moves.appendChild(down);
+          card.appendChild(moves);
+
+          tlist.appendChild(card);
+        });
+      }
+
+      function moveCard(from, to) {
+        if (to < 0 || to >= tl.order.length) return;
+        var id = tl.order.splice(from, 1)[0];
+        tl.order.splice(to, 0, id);
+        tl.checked = false;
+        tlBanner.className = "banner";
+        renderTimeline();
+      }
+
+      function attachDrag(grip, card, idx) {
+        grip.addEventListener("pointerdown", function (e) {
+          e.preventDefault();
+          grip.setPointerCapture(e.pointerId);
+          var startY = e.clientY;
+          var rowH = card.offsetHeight + 10;
+          var target = idx;
+          card.classList.add("dragging");
+          function onMove(ev2) {
+            var dy = ev2.clientY - startY;
+            card.style.transform = "translateY(" + dy + "px)";
+            target = Math.max(0, Math.min(tl.order.length - 1, idx + Math.round(dy / rowH)));
+            tlist.querySelectorAll(".tcard").forEach(function (c, i) {
+              c.classList.toggle("drop-target", i === target && target !== idx);
+            });
+          }
+          function onUp() {
+            grip.removeEventListener("pointermove", onMove);
+            grip.removeEventListener("pointerup", onUp);
+            grip.removeEventListener("pointercancel", onUp);
+            card.classList.remove("dragging");
+            card.style.transform = "";
+            if (target !== idx) moveCard(idx, target);
+            else renderTimeline();
+          }
+          grip.addEventListener("pointermove", onMove);
+          grip.addEventListener("pointerup", onUp);
+          grip.addEventListener("pointercancel", onUp);
+        });
+      }
+
+      document.getElementById("timeline-check").addEventListener("click", function () {
+        var years = tl.order.map(function (id) { return EVENT_BY_ID[id].year; });
+        tl.correct = {};
+        var count = 0;
+        tl.order.forEach(function (id, i) {
+          var y = years[i];
+          var ok = true;
+          for (var j = 0; j < years.length; j++) {
+            if (j < i && years[j] > y) ok = false;
+            if (j > i && years[j] < y) ok = false;
+          }
+          tl.correct[id] = ok;
+          if (ok) count++;
+        });
+        tl.checked = true;
+        renderTimeline();
+        if (count === tl.order.length) {
+          tlBanner.className = "banner show good";
+          tlBanner.textContent = "○ ぜんぶ正しい順番に並んだね！年号も表示したよ。声に出して「年号＋出来事」で読み直してみよう。";
+        } else {
+          tlBanner.className = "banner show retry";
+          tlBanner.textContent = count + "枚が正しい位置だよ。×のカードのヒントを読んで、前後の出来事との関係を考えて並べ直してみよう。";
+        }
+        tlBanner.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      });
+      document.getElementById("timeline-shuffle").addEventListener("click", resetTimeline);
+      resetTimeline();
+
+      /* ================= 2. flow ================= */
+      var FLOWS = [
+        {
+          id: "ame-muchi",
+          label: "あめとむち",
+          title: "1925年、政府はなぜ2つの法律を作ったのか",
+          steps: [
+            { text: "1917年 ロシア革命", sub: "世界で初めて社会主義の国が生まれた", given: true,
+              why: "日本の政府は「日本でも革命が起きるかもしれない」と心配するようになったよ。" },
+            { text: "1923年 関東大震災", sub: "東京が焼け野原になった",
+              why: "家や仕事を失った人が増えて、社会が不安定になったよ。" },
+            { text: "社会不安が高まる", sub: "人々が「政治に参加させて」と声を上げた",
+              why: "労働者や農民が、暮らしを良くすることや政治への参加を求めるようになったよ。" },
+            { text: "1925年 普通選挙法「あめ」", sub: "25歳以上の男子みんなに選挙権",
+              why: "政府は選挙権をあげて、人々の不満をやわらげようとしたよ。" },
+            { text: "1925年 治安維持法「むち」", sub: "国の仕組みを変えようとする動きを取り締まる",
+              why: "政府は、革命につながる動きを止めようとしたよ。" }
+          ],
+          distractors: [
+            { text: "1938年 国家総動員法", sub: "戦争の時代の法律" },
+            { text: "1929年 世界恐慌", sub: "昭和のはじめの不景気" }
+          ]
+        },
+        {
+          id: "ww1",
+          label: "第一次世界大戦と日本",
+          title: "サラエボ事件から、米騒動までの流れ",
+          steps: [
+            { text: "1914年 サラエボ事件", sub: "オーストリアの皇太子が暗殺された", given: true,
+              why: "この事件がきっかけで、ヨーロッパの国々が戦争を始めたよ。" },
+            { text: "第一次世界大戦が始まる", sub: "ヨーロッパを中心に世界が戦った",
+              why: "同盟関係にあった国々が次々に巻き込まれて、戦争が広がったよ。" },
+            { text: "日本は好景気・成金が生まれる", sub: "日本の品物が世界で売れた",
+              why: "ヨーロッパの国々が戦争で物を作れなくなったため、日本の品物が売れたよ。" },
+            { text: "1917年 ロシア革命", sub: "社会主義の国が生まれた",
+              why: "ロシアの皇帝の政治がたおれて、労働者の国が作られたよ。" },
+            { text: "1918年 シベリア出兵", sub: "日本がシベリアへ兵士を送った",
+              why: "日本はロシア革命に干渉するために、シベリアへ兵士を送ったよ。" },
+            { text: "1918年 米騒動", sub: "米の値上がりに人々が怒った",
+              why: "シベリア出兵を見越して米が買い占められ、米の値段が上がったよ。" }
+          ],
+          distractors: [
+            { text: "1919年 三・一独立運動", sub: "朝鮮で起きた運動" },
+            { text: "1923年 関東大震災", sub: "東京の大地震" }
+          ]
+        },
+        {
+          id: "taisho-demo",
+          label: "大正デモクラシー",
+          title: "護憲運動から、原敬と民本主義までの流れ",
+          steps: [
+            { text: "護憲運動が起きる", sub: "憲法を守り、政党内閣を求める運動", given: true,
+              why: "人々は、藩閥（はんばつ）の政治に反対して、政党による内閣を求めたよ。" },
+            { text: "吉野作造が民本主義を唱える", sub: "政治は民衆の幸福のために行うべきだという考え",
+              why: "吉野作造は、政治の目的は民衆の幸福にあると主張したよ。" },
+            { text: "1918年 原敬が首相になる", sub: "「平民宰相」とよばれた",
+              why: "原敬は爵位を持たない初めての首相で、本格的な政党内閣を作ったよ。" },
+            { text: "民族自決の考えが広まる", sub: "民族は自分たちのことを自分で決めるという考え",
+              why: "第一次世界大戦のあと、世界で民族自決の考えが広まったよ。" },
+            { text: "1919年 三・一独立運動と五・四運動", sub: "朝鮮と中国で起きた運動",
+              why: "朝鮮の人々は独立を求め、中国の人々は日本の要求に反対したよ。" }
+          ],
+          distractors: [
+            { text: "1915年 二十一カ条の要求", sub: "日本が中国に出した要求" },
+            { text: "1925年 普通選挙法", sub: "「あめ」の法律" }
+          ]
+        },
+        {
+          id: "showa-war",
+          label: "昭和・戦争への道",
+          title: "世界恐慌から、国家総動員法までの流れ",
+          steps: [
+            { text: "1929年 世界恐慌", sub: "アメリカから世界中に広がった不景気", given: true,
+              why: "物が売れなくなって、仕事を失う人が増えたよ。" },
+            { text: "日本の景気が悪くなる", sub: "人々の暮らしが苦しくなった",
+              why: "日本の品物も売れなくなって、農村や都市の暮らしが苦しくなったよ。" },
+            { text: "1931年 満州事変", sub: "関東軍が満州で起こした事件",
+              why: "軍は、満州を手に入れて日本の勢力を広げようとしたよ。" },
+            { text: "1932年 満州国をつくる", sub: "日本が満州につくった国",
+              why: "日本は満州事変の翌年に、満州国をつくったよ。" },
+            { text: "1933年 国際連盟を脱退する", sub: "日本が国際連盟を抜けた",
+              why: "国際連盟が満州国を認めなかったため、日本は連盟を脱退したよ。" },
+            { text: "1938年 国家総動員法", sub: "戦争のために人や物を動員できる法律",
+              why: "政府は戦争に備えて、国が人や物を動員できるようにしたよ。" }
+          ],
+          distractors: [
+            { text: "1925年 治安維持法", sub: "「むち」の法律" },
+            { text: "1917年 ロシア革命", sub: "社会主義の国が生まれた" }
+          ]
+        }
+      ];
+
+      var flow = { idx: 0, placed: {}, selected: null, checked: false, correct: {} };
+      var flowChips = document.getElementById("flow-chips");
+      var flowStepsEl = document.getElementById("flow-steps");
+      var flowBankEl = document.getElementById("flow-bank");
+      var flowBanner = document.getElementById("flow-banner");
+
+      FLOWS.forEach(function (f, i) {
+        var b = el("button", "chip", f.label);
+        b.setAttribute("aria-pressed", i === 0 ? "true" : "false");
+        b.addEventListener("click", function () {
+          flow.idx = i;
+          flowChips.querySelectorAll(".chip").forEach(function (c) { c.setAttribute("aria-pressed", "false"); });
+          b.setAttribute("aria-pressed", "true");
+          resetFlow();
+        });
+        flowChips.appendChild(b);
+      });
+
+      function flowChoices(f) {
+        var list = [];
+        f.steps.forEach(function (s, i) {
+          if (!s.given) list.push({ key: "step" + i, text: s.text, sub: s.sub });
+        });
+        f.distractors.forEach(function (d, i) {
+          list.push({ key: "dist" + i, text: d.text, sub: d.sub });
+        });
+        return list;
+      }
+      var bankOrder = [];
+
+      function resetFlow() {
+        flow.placed = {};
+        flow.selected = null;
+        flow.checked = false;
+        flow.correct = {};
+        bankOrder = shuffle(flowChoices(FLOWS[flow.idx]).map(function (c) { return c.key; }));
+        flowBanner.className = "banner";
+        flowBanner.textContent = "";
+        renderFlow();
+      }
+
+      function renderFlow() {
+        var f = FLOWS[flow.idx];
+        document.getElementById("flow-title").textContent = f.title;
+        var choices = {};
+        flowChoices(f).forEach(function (c) { choices[c.key] = c; });
+
+        flowStepsEl.innerHTML = "";
+        f.steps.forEach(function (s, i) {
+          if (i > 0) flowStepsEl.appendChild(el("div", "arrow", "↓"));
+          var isSlot = !s.given;
+          var placedKey = flow.placed[i];
+          var card = el(isSlot ? "button" : "div", "step" + (s.given ? " given" : " slot"));
+          if (isSlot && placedKey) card.classList.add("filled");
+          if (flow.checked && isSlot) card.classList.add(flow.correct[i] ? "correct" : "wrong");
+
+          var head = el("div", "step-head");
+          head.appendChild(el("span", "num", String(i + 1)));
+          if (s.given) {
+            head.appendChild(el("span", "step-text", s.text));
+          } else if (placedKey) {
+            head.appendChild(el("span", "step-text", choices[placedKey].text));
+            if (flow.checked) head.appendChild(el("span", "mark", flow.correct[i] ? "○" : "×"));
+          } else {
+            head.appendChild(el("span", "placeholder", "ここにカードを入れる"));
+          }
+          card.appendChild(head);
+
+          if (s.given || placedKey) {
+            card.appendChild(el("div", "step-sub", s.given ? s.sub : choices[placedKey].sub));
+          }
+          if (isSlot && placedKey) {
+            card.appendChild(el("div", "return-note", "タップすると下に戻るよ"));
+          }
+
+          if (s.given || placedKey) {
+            var whyBtn = el("span", "why-btn", "なぜ？");
+            whyBtn.setAttribute("role", "button");
+            whyBtn.setAttribute("tabindex", "0");
+            var whyText = el("div", "why-text", s.why);
+            function toggleWhy(ev) {
+              ev.stopPropagation();
+              whyText.classList.toggle("show");
+            }
+            whyBtn.addEventListener("click", toggleWhy);
+            whyBtn.addEventListener("keydown", function (ev) {
+              if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); toggleWhy(ev); }
+            });
+            card.appendChild(whyBtn);
+            card.appendChild(whyText);
+          }
+
+          if (isSlot) {
+            card.addEventListener("click", function () {
+              if (placedKey) {
+                delete flow.placed[i];
+                flow.checked = false;
+                flowBanner.className = "banner";
+                renderFlow();
+              } else if (flow.selected) {
+                flow.placed[i] = flow.selected;
+                flow.selected = null;
+                flow.checked = false;
+                flowBanner.className = "banner";
+                renderFlow();
+              }
+            });
+          }
+          flowStepsEl.appendChild(card);
+        });
+
+        flowBankEl.innerHTML = "";
+        var placedKeys = Object.keys(flow.placed).map(function (k) { return flow.placed[k]; });
+        var remaining = bankOrder.filter(function (k) { return placedKeys.indexOf(k) === -1; });
+        if (remaining.length === 0) {
+          flowBankEl.appendChild(el("span", "bank-empty", "カードは全部入ったよ。「こたえ合わせ」を押してみよう。"));
+        }
+        remaining.forEach(function (key) {
+          var c = choices[key];
+          var b = el("button", "bank-card" + (flow.selected === key ? " selected" : ""));
+          b.appendChild(document.createTextNode(c.text));
+          b.appendChild(el("small", null, c.sub));
+          b.addEventListener("click", function () {
+            flow.selected = flow.selected === key ? null : key;
+            renderFlow();
+          });
+          flowBankEl.appendChild(b);
+        });
+      }
+
+      document.getElementById("flow-check").addEventListener("click", function () {
+        var f = FLOWS[flow.idx];
+        var blanks = f.steps.filter(function (s) { return !s.given; }).length;
+        var filled = Object.keys(flow.placed).length;
+        if (filled < blanks) {
+          flowBanner.className = "banner show retry";
+          flowBanner.textContent = "まだ空いている場所が" + (blanks - filled) + "つあるよ。カードを全部入れてから、こたえ合わせをしよう。";
+          return;
+        }
+        flow.correct = {};
+        var count = 0;
+        f.steps.forEach(function (s, i) {
+          if (s.given) return;
+          var ok = flow.placed[i] === "step" + i;
+          flow.correct[i] = ok;
+          if (ok) count++;
+        });
+        flow.checked = true;
+        renderFlow();
+        if (count === blanks) {
+          flowBanner.className = "banner show good";
+          flowBanner.textContent = "○ 流れが全部つながったね！「なぜ？」ボタンを全部開いて、理由を声に出して読んでみよう。";
+        } else {
+          flowBanner.className = "banner show retry";
+          flowBanner.textContent = count + "つが正しい場所だよ。×のカードをタップして下に戻し、「なぜこの順番か」を考えて入れ直してみよう。";
+        }
+        flowBanner.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      });
+      document.getElementById("flow-reset").addEventListener("click", resetFlow);
+      resetFlow();
+
+      /* ================= 3. matching ================= */
+      var ROUNDS = [
+        {
+          label: "ラウンド1（今回の範囲）",
+          pairs: [
+            { person: "岩倉具視", reading: "いわくら ともみ", deed: "岩倉使節団を率いて欧米へ行った（1871年）",
+              explain: "岩倉具視は、条約改正の準備のために岩倉使節団を率いて欧米へ行ったよ。「使節団」と「具視」を書き分けよう。" },
+            { person: "陸奥宗光", reading: "むつ むねみつ", deed: "領事裁判権を撤廃した（1894年）",
+              explain: "陸奥宗光は外務大臣として、1894年に領事裁判権の撤廃に成功したよ。" },
+            { person: "小村寿太郎", reading: "こむら じゅたろう", deed: "関税自主権を回復した（1911年）",
+              explain: "小村寿太郎は外務大臣として、1911年に関税自主権の回復に成功したよ。陸奥宗光とペアで覚えよう。" },
+            { person: "原敬", reading: "はら たかし", deed: "「平民宰相」とよばれ、本格的な政党内閣を作った（1918年）",
+              explain: "原敬は爵位を持たない初めての首相で、「平民宰相」とよばれたよ。" },
+            { person: "吉野作造", reading: "よしの さくぞう", deed: "民本主義を唱えた",
+              explain: "吉野作造は、政治は民衆の幸福のために行うべきだという民本主義を唱えたよ。" },
+            { person: "東條英機", reading: "とうじょう ひでき", deed: "太平洋戦争のときの首相だった",
+              explain: "東條英機は、太平洋戦争が始まったときの首相だったよ。" }
+          ]
+        },
+        {
+          label: "ラウンド2（明治〜昭和）",
+          pairs: [
+            { person: "伊藤博文", reading: "いとう ひろぶみ", deed: "初代の内閣総理大臣になった",
+              explain: "伊藤博文は初代の内閣総理大臣で、大日本帝国憲法づくりの中心になったよ。" },
+            { person: "板垣退助", reading: "いたがき たいすけ", deed: "自由民権運動の中心になった",
+              explain: "板垣退助は、国民が政治に参加できるように求める自由民権運動の中心になったよ。" },
+            { person: "福沢諭吉", reading: "ふくざわ ゆきち", deed: "『学問のすゝめ』を書いた",
+              explain: "福沢諭吉は『学問のすゝめ』を書いて、学ぶことの大切さを広めたよ。" },
+            { person: "東郷平八郎", reading: "とうごう へいはちろう", deed: "日本海海戦でロシアの艦隊を破った（1905年）",
+              explain: "東郷平八郎は、日露戦争の日本海海戦でロシアの艦隊を破ったよ。" },
+            { person: "与謝野晶子", reading: "よさの あきこ", deed: "「君死にたまふことなかれ」という詩を書いた",
+              explain: "与謝野晶子は、日露戦争のときに戦争に反対する詩「君死にたまふことなかれ」を書いたよ。" },
+            { person: "犬養毅", reading: "いぬかい つよし", deed: "五・一五事件で暗殺された首相（1932年）",
+              explain: "犬養毅は首相だった1932年、五・一五事件で暗殺されたよ。" }
+          ]
+        }
+      ];
+
+      var match = { round: 0, matched: {}, selectedPerson: null, selectedDeed: null, deedOrder: [] };
+      var matchChips = document.getElementById("match-chips");
+      var peopleEl = document.getElementById("match-people");
+      var deedsEl = document.getElementById("match-events");
+      var matchProgress = document.getElementById("match-progress");
+      var matchExplain = document.getElementById("match-explain");
+      var matchBanner = document.getElementById("match-banner");
+
+      ROUNDS.forEach(function (r, i) {
+        var b = el("button", "chip", r.label);
+        b.setAttribute("aria-pressed", i === 0 ? "true" : "false");
+        b.addEventListener("click", function () {
+          match.round = i;
+          matchChips.querySelectorAll(".chip").forEach(function (c) { c.setAttribute("aria-pressed", "false"); });
+          b.setAttribute("aria-pressed", "true");
+          resetMatch();
+        });
+        matchChips.appendChild(b);
+      });
+
+      function resetMatch() {
+        match.matched = {};
+        match.selectedPerson = null;
+        match.selectedDeed = null;
+        match.deedOrder = shuffle(ROUNDS[match.round].pairs.map(function (_, i) { return i; }));
+        matchExplain.className = "explain";
+        matchExplain.textContent = "";
+        matchBanner.className = "banner";
+        matchBanner.textContent = "";
+        renderMatch();
+      }
+
+      function renderMatch() {
+        var pairs = ROUNDS[match.round].pairs;
+        peopleEl.innerHTML = "";
+        deedsEl.innerHTML = "";
+        pairs.forEach(function (p, i) {
+          var b = el("button", "mcard");
+          if (match.matched[i]) b.classList.add("matched");
+          if (match.selectedPerson === i) b.classList.add("selected");
+          b.appendChild(document.createTextNode((match.matched[i] ? "○ " : "") + p.person));
+          b.appendChild(el("small", null, p.reading));
+          b.disabled = !!match.matched[i];
+          b.addEventListener("click", function () { pickPerson(i); });
+          peopleEl.appendChild(b);
+        });
+        match.deedOrder.forEach(function (i) {
+          var p = pairs[i];
+          var b = el("button", "mcard");
+          b.dataset.pair = i;
+          if (match.matched[i]) b.classList.add("matched");
+          if (match.selectedDeed === i) b.classList.add("selected");
+          b.appendChild(document.createTextNode((match.matched[i] ? "○ " : "") + p.deed));
+          b.disabled = !!match.matched[i];
+          b.addEventListener("click", function () { pickDeed(i, b); });
+          deedsEl.appendChild(b);
+        });
+        var done = Object.keys(match.matched).length;
+        matchProgress.textContent = done + " / " + pairs.length + " ペアそろったよ";
+      }
+
+      function pickPerson(i) {
+        if (match.selectedDeed != null) { tryPair(i, match.selectedDeed); return; }
+        match.selectedPerson = match.selectedPerson === i ? null : i;
+        renderMatch();
+      }
+      function pickDeed(i, btn) {
+        if (match.selectedPerson != null) { tryPair(match.selectedPerson, i, btn); return; }
+        match.selectedDeed = match.selectedDeed === i ? null : i;
+        renderMatch();
+      }
+      function tryPair(personIdx, deedIdx, deedBtn) {
+        var pairs = ROUNDS[match.round].pairs;
+        match.selectedPerson = null;
+        match.selectedDeed = null;
+        if (personIdx === deedIdx) {
+          match.matched[personIdx] = true;
+          renderMatch();
+          matchExplain.className = "explain show";
+          matchExplain.textContent = "○ " + pairs[personIdx].explain;
+          if (Object.keys(match.matched).length === pairs.length) {
+            matchBanner.className = "banner show good";
+            matchBanner.textContent = "○ 全部のペアがそろったね！人物の名前を見て「何をした人か」を言えるか、声に出して確かめてみよう。";
+            matchBanner.scrollIntoView({ block: "nearest", behavior: "smooth" });
+          }
+        } else {
+          renderMatch();
+          matchExplain.className = "explain show";
+          matchExplain.textContent = "× その組み合わせはちがうよ。" + pairs[personIdx].person +
+            "は「何をした人か」を思い出して、もう一度選んでみよう。";
+          var target = deedBtn || deedsEl.querySelector('[data-pair="' + deedIdx + '"]');
+          if (target) {
+            target.classList.add("shake");
+            setTimeout(function () { target.classList.remove("shake"); }, 450);
+          }
+        }
+      }
+      document.getElementById("match-reset").addEventListener("click", resetMatch);
+      resetMatch();
+
+      /* ================= quizzes ================= */
+      var QUIZZES = {
+        timeline: [
+          { q: "関東大震災と普通選挙法は、どちらが先に起きたでしょう。",
+            choices: ["普通選挙法が先で、その2年後に関東大震災が起きた",
+                      "関東大震災が先で、その2年後に普通選挙法ができた",
+                      "関東大震災と普通選挙法は、同じ年に起きた"],
+            answer: 1,
+            why: "関東大震災は1923年、普通選挙法は1925年だよ。「1923震災 → 1925あめとむち」の順番を覚えよう。" },
+          { q: "1919年に起きた2つの運動は、どれでしょう。",
+            choices: ["三・一独立運動と五・四運動",
+                      "米騒動とシベリア出兵",
+                      "護憲運動と自由民権運動"],
+            answer: 0,
+            why: "1919年に、朝鮮で三・一独立運動、中国で五・四運動が起きたよ。米騒動とシベリア出兵は1918年だね。" },
+          { q: "国家総動員法ができたのは、どの時代でしょう。",
+            choices: ["明治時代（1871年）", "大正時代（1925年）", "昭和時代（1938年）"],
+            answer: 2,
+            why: "国家総動員法は1938年、戦争の時代の法律だよ。1925年の治安維持法と混同しないようにね。" }
+        ],
+        flow: [
+          { q: "1925年に、政府はなぜ普通選挙法と治安維持法の2つの法律を作ったのでしょう。",
+            choices: ["政府は選挙権をあげて不満をやわらげながら、革命につながる動きを取り締まろうとしたから",
+                      "政府は選挙をなくして、国民が政治に参加できないようにしたから",
+                      "政府は外国との戦争に備えて、兵士を集めようとしたから"],
+            answer: 0,
+            why: "普通選挙法が「あめ」、治安維持法が「むち」だよ。理由1文では「不満をやわらげながら、取り締まろうとした」と書こう。" },
+          { q: "シベリア出兵のあとに米騒動が起きたのは、なぜでしょう。",
+            choices: ["米が外国へ全部売られて、日本に米がなくなったから",
+                      "シベリア出兵を見越して米が買い占められ、米の値段が上がったから",
+                      "米が豊作になって、米の値段が下がりすぎたから"],
+            answer: 1,
+            why: "米の買い占めで値段が上がり、人々の暮らしが苦しくなって米騒動が起きたよ。どちらも1918年だね。" },
+          { q: "日本が1933年に国際連盟を脱退したのは、なぜでしょう。",
+            choices: ["国際連盟が日本に戦争をやめるように命令したから",
+                      "日本が満州国をつくるのを、国際連盟が認めなかったから",
+                      "国際連盟の会議が、日本から遠い場所で開かれたから"],
+            answer: 1,
+            why: "国際連盟は満州国を認めなかったため、日本は1933年に連盟を脱退したよ。「1931事変 → 1932満州国 → 1933脱退」の流れだね。" }
+        ],
+        match: [
+          { q: "「平民宰相」とよばれた首相は、だれでしょう。",
+            choices: ["岩倉具視", "原敬", "東條英機"],
+            answer: 1,
+            why: "原敬は爵位を持たない初めての首相で、1918年に本格的な政党内閣を作ったよ。" },
+          { q: "民本主義を唱えた人物は、だれでしょう。",
+            choices: ["吉野作造", "福沢諭吉", "板垣退助"],
+            answer: 0,
+            why: "吉野作造は、政治は民衆の幸福のために行うべきだという民本主義を唱えたよ。" },
+          { q: "1894年に領事裁判権の撤廃に成功した外務大臣は、だれでしょう。",
+            choices: ["小村寿太郎", "伊藤博文", "陸奥宗光"],
+            answer: 2,
+            why: "陸奥宗光は1894年に領事裁判権を撤廃したよ。小村寿太郎は1911年に関税自主権を回復した人物だね。" }
+        ]
+      };
+
+      function renderQuiz(containerId, key) {
+        var container = document.getElementById(containerId);
+        var questions = QUIZZES[key];
+        var answered = {};
+        var correctCount = 0;
+
+        function draw() {
+          container.innerHTML = "";
+          container.appendChild(el("h2", null, "確認クイズ"));
+          container.appendChild(el("p", "quiz-note", "理由まで選ぶ問題だよ。答えを選ぶと、その場で正誤と理由が表示されるよ。"));
+          questions.forEach(function (item, qi) {
+            var card = el("div", "qcard");
+            var qText = el("p", "q-text");
+            qText.appendChild(el("span", "q-num", "Q" + (qi + 1)));
+            qText.appendChild(document.createTextNode(item.q));
+            card.appendChild(qText);
+            var choicesEl = el("div", "choices");
+            item.choices.forEach(function (choiceText, ci) {
+              var b = el("button", "choice");
+              var marks = ["ア", "イ", "ウ"];
+              b.appendChild(el("span", "c-mark", marks[ci]));
+              b.appendChild(document.createTextNode(choiceText));
+              if (answered[qi] != null) {
+                b.disabled = true;
+                if (ci === item.answer) b.classList.add("correct");
+                else if (ci === answered[qi]) b.classList.add("wrong");
+              }
+              b.addEventListener("click", function () {
+                if (answered[qi] != null) return;
+                answered[qi] = ci;
+                if (ci === item.answer) correctCount++;
+                draw();
+              });
+              choicesEl.appendChild(b);
+            });
+            card.appendChild(choicesEl);
+            if (answered[qi] != null) {
+              var head = answered[qi] === item.answer ? "○ 正解！" : "× ちがうよ。";
+              card.appendChild(el("div", "q-why show", head + " " + item.why));
+            }
+            container.appendChild(card);
+          });
+          var doneCount = Object.keys(answered).length;
+          var score = el("p", "quiz-score",
+            doneCount === questions.length
+              ? questions.length + "問中" + correctCount + "問正解だよ。" +
+                (correctCount === questions.length ? "全部正解、すごいね！" : "まちがえた問題の理由を読み直してみよう。")
+              : doneCount + " / " + questions.length + " 問に答えたよ");
+          container.appendChild(score);
+          if (doneCount === questions.length) {
+            var again = el("button", "btn btn-sub", "クイズをもう一度やる");
+            again.addEventListener("click", function () {
+              answered = {};
+              correctCount = 0;
+              draw();
+            });
+            var controls = el("div", "controls");
+            controls.appendChild(again);
+            container.appendChild(controls);
+          }
+        }
+        draw();
+      }
+      renderQuiz("quiz-timeline", "timeline");
+      renderQuiz("quiz-flow", "flow");
+      renderQuiz("quiz-match", "match");
+    </script>
+  
+<style>#haru-home-link{position:fixed;left:12px;bottom:12px;z-index:9999;background:#333;color:#fff;text-decoration:none;font-weight:800;font-size:17px;padding:12px 20px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.35);font-family:"Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif}#haru-home-link:active{transform:translateY(2px)}</style>
+<a id="haru-home-link" href="../index.html">🏠 ホーム</a>
+<script id="haru-unit-lock">(function(){function go(){var el=document.querySelector("[data-panel=\"timeline\"]");if(el)el.click();document.documentElement.style.visibility="visible";}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(go,30)});else setTimeout(go,30);})();</script>
+</body>
+</html>

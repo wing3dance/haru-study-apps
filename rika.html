@@ -824,6 +824,6 @@
 
 <style>#haru-home-link{position:fixed;left:12px;bottom:12px;z-index:9999;background:#333;color:#fff;text-decoration:none;font-weight:800;font-size:17px;padding:12px 20px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.35);font-family:"Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif}#haru-home-link:active{transform:translateY(2px)}</style>
 <a id="haru-home-link" href="index.html">🏠 ホーム</a>
-<script>(function(){var map={"dousen": "[data-panel=\"panel-wire\"]", "taiyou": "[data-panel=\"panel-shadow\"]", "keido": "[data-panel=\"panel-lon\"]"};function go(){var h=(location.hash||"").replace("#","");var sel=map[h];if(!sel)return;var el=document.querySelector(sel);if(el)el.click();}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(go,50)});else setTimeout(go,50);window.addEventListener("hashchange",go);})();</script>
+<script>/* haru-redirect: 旧URL（教科HTML＋ハッシュ）から単元ページへ */(function(){var map={"dousen": "units/rika-dousen.html", "taiyou": "units/rika-taiyou.html", "keido": "units/rika-keido.html"};var h=(location.hash||"").replace("#","");location.replace(map[h]||"subjects/rika.html");})();</script>
 </body>
 </html>

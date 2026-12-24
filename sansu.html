@@ -1084,6 +1084,6 @@ sizeCanvas();
 
 <style>#haru-home-link{position:fixed;left:12px;bottom:12px;z-index:9999;background:#333;color:#fff;text-decoration:none;font-weight:800;font-size:17px;padding:12px 20px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.35);font-family:"Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif}#haru-home-link:active{transform:translateY(2px)}</style>
 <a id="haru-home-link" href="index.html">🏠 ホーム</a>
-<script>(function(){var map={"kosa": "button.tab[data-tab=\"0\"]", "hi": "button.tab[data-tab=\"1\"]", "hayasa": "button.tab[data-tab=\"2\"]", "rittai": "button.tab[data-tab=\"3\"]", "gyakusan": "button.tab[data-tab=\"4\"]"};function go(){var h=(location.hash||"").replace("#","");var sel=map[h];if(!sel)return;var el=document.querySelector(sel);if(el)el.click();}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(go,50)});else setTimeout(go,50);window.addEventListener("hashchange",go);})();</script>
+<script>/* haru-redirect: 旧URL（教科HTML＋ハッシュ）から単元ページへ */(function(){var map={"kosa": "units/sansu-kosa.html", "hi": "units/sansu-hi.html", "hayasa": "units/sansu-hayasa.html", "rittai": "units/sansu-rittai.html", "gyakusan": "units/sansu-gyakusan.html"};var h=(location.hash||"").replace("#","");location.replace(map[h]||"subjects/sansu.html");})();</script>
 </body>
 </html>

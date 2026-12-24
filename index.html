@@ -15,8 +15,6 @@
   }
   @media (prefers-color-scheme: dark) {
     body { background: #1c1a26; color: #f2f0ea; }
-    .units { background: #2a2738 !important; }
-    a.unit { background: #38344c !important; color: #f2f0ea !important; }
     p.sub, footer, .crumb { color: #b8b4c8 !important; }
   }
   h1 { text-align: center; font-size: clamp(28px, 6vw, 44px); margin: 6px 0 4px; }
@@ -25,134 +23,50 @@
     max-width: 860px; margin: 0 auto 18px; font-size: clamp(16px, 3.5vw, 20px);
     font-weight: 800; color: #555; min-height: 28px;
   }
-  .crumb .sep { margin: 0 8px; opacity: .5; }
   .subjects { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; max-width: 860px; margin: 0 auto; }
-  .subject { border-radius: 24px; overflow: hidden; box-shadow: 0 6px 0 rgba(0,0,0,.18); }
-  button.head {
-    width: 100%; border: 0; cursor: pointer; color: #fff; text-align: left;
-    padding: 24px; font-family: inherit; display: block;
+  a.subject {
+    display: block; border-radius: 24px; color: #fff; text-decoration: none;
+    padding: 28px 24px; box-shadow: 0 6px 0 rgba(0,0,0,.18); min-height: 160px;
   }
-  button.head:active { filter: brightness(1.08); }
-  .emoji { font-size: 44px; line-height: 1; }
-  .name { font-size: clamp(28px, 5vw, 36px); font-weight: 800; margin: 8px 0 4px; }
+  a.subject:active { transform: translateY(2px); filter: brightness(1.08); }
+  .emoji { font-size: 48px; line-height: 1; }
+  .name { font-size: clamp(30px, 5vw, 38px); font-weight: 800; margin: 10px 0 4px; }
   .desc { font-size: clamp(15px, 3.2vw, 18px); opacity: .95; line-height: 1.5; }
-  .toggle { float: right; font-size: 26px; font-weight: 800; }
-  .units { background: #fff; padding: 0 14px; max-height: 0; overflow: hidden; transition: max-height .35s ease, padding .35s ease; }
-  .subject.open .units { max-height: 640px; padding: 14px; }
-  a.unit {
-    display: flex; align-items: center; gap: 12px; text-decoration: none; color: #333;
-    background: #fff7e6; border: 3px solid currentColor; border-radius: 18px;
-    padding: 18px 16px; margin-bottom: 12px; font-size: clamp(19px, 4vw, 24px); font-weight: 800;
-    min-height: 72px;
-  }
-  a.unit:last-child { margin-bottom: 0; }
-  a.unit:active { transform: translateY(2px); }
-  a.unit .arrow { margin-left: auto; font-size: 24px; }
-  a.unit small { display: block; font-size: 14px; font-weight: 700; opacity: .75; margin-top: 2px; }
-  .rika .head { background: #2e9e5b; } .rika a.unit { color: #1e7a43; }
-  .shakai .head { background: #e08a1e; } .shakai a.unit { color: #b56a0d; }
-  .kokugo .head { background: #d64f70; } .kokugo a.unit { color: #b23355; }
-  .sansu .head { background: #3a7bd5; } .sansu a.unit { color: #2a5fa8; }
+  .count { font-size: 15px; font-weight: 800; opacity: .9; margin-top: 10px; }
   footer { text-align: center; color: #999; font-size: 14px; margin-top: 32px; }
 </style>
 </head>
 <body>
   <h1>📚 4教科 学習アプリ</h1>
   <p class="sub">教科をタッチ → 単元をタッチ → スタート！</p>
-  <nav class="crumb" id="crumb" aria-label="現在地">🏠 ホーム</nav>
+  <nav class="crumb" aria-label="現在地">🏠 ホーム</nav>
 
-  <div class="subjects">
-    <section class="subject rika" data-subject="理科">
-      <button class="head" aria-expanded="false">
-        <span class="toggle">＋</span>
-        <div class="emoji">🧲</div>
-        <div class="name">理科</div>
-        <div class="desc">方向シミュレーター</div>
-      </button>
-      <div class="units">
-        <a class="unit" href="rika.html#dousen"><span>🧭 導線と方位磁針<small>電流の向きで針がどう動く？</small></span><span class="arrow">▶</span></a>
-        <a class="unit" href="rika.html#taiyou"><span>☀️ 太陽と影<small>影は太陽の真反対</small></span><span class="arrow">▶</span></a>
-        <a class="unit" href="rika.html#keido"><span>🌏 経度と南中時刻<small>東のほうが先に朝が来る</small></span><span class="arrow">▶</span></a>
-      </div>
-    </section>
-
-    <section class="subject shakai" data-subject="社会">
-      <button class="head" aria-expanded="false">
-        <span class="toggle">＋</span>
-        <div class="emoji">🏯</div>
-        <div class="name">社会</div>
-        <div class="desc">流れシミュレーター（明治・大正・昭和）</div>
-      </button>
-      <div class="units">
-        <a class="unit" href="shakai.html#nenpyo"><span>📜 年表ならべ<small>出来事を時代順に並べる</small></span><span class="arrow">▶</span></a>
-        <a class="unit" href="shakai.html#inga"><span>➡️ 因果の流れ<small>なぜ？をつなげる</small></span><span class="arrow">▶</span></a>
-        <a class="unit" href="shakai.html#jinbutsu"><span>👤 人物マッチ<small>人物と出来事のペア</small></span><span class="arrow">▶</span></a>
-      </div>
-    </section>
-
-    <section class="subject kokugo" data-subject="国語">
-      <button class="head" aria-expanded="false">
-        <span class="toggle">＋</span>
-        <div class="emoji">✏️</div>
-        <div class="name">国語</div>
-        <div class="desc">漢字・ことばアプリ（タッチペン）</div>
-      </button>
-      <div class="units">
-        <a class="unit" href="kokugo.html#douon"><span>🔤 同音異義語<small>保障・保険・保証…</small></span><span class="arrow">▶</span></a>
-        <a class="unit" href="kokugo.html#kanji"><span>🖌️ 漢字書き取り<small>読みから書く</small></span><span class="arrow">▶</span></a>
-        <a class="unit" href="kokugo.html#kotowaza"><span>💬 ことわざ・慣用句<small>空欄をうめる</small></span><span class="arrow">▶</span></a>
-        <a class="unit" href="kokugo.html#kumitate"><span>🧩 漢字の組み立て<small>へん＋つくり</small></span><span class="arrow">▶</span></a>
-      </div>
-    </section>
-
-    <section class="subject sansu" data-subject="算数">
-      <button class="head" aria-expanded="false">
-        <span class="toggle">＋</span>
-        <div class="emoji">🔢</div>
-        <div class="name">算数</div>
-        <div class="desc">計算アプリ（タッチペン）</div>
-      </button>
-      <div class="units">
-        <a class="unit" href="sansu.html#kosa"><span>🧂 濃さ<small>食塩水</small></span><span class="arrow">▶</span></a>
-        <a class="unit" href="sansu.html#hi"><span>⚖️ 比<small>差と配分</small></span><span class="arrow">▶</span></a>
-        <a class="unit" href="sansu.html#hayasa"><span>🏃 速さ<small>単位換算も</small></span><span class="arrow">▶</span></a>
-        <a class="unit" href="sansu.html#rittai"><span>🧊 立体<small>体積・表面積</small></span><span class="arrow">▶</span></a>
-        <a class="unit" href="sansu.html#gyakusan"><span>↩️ 逆算<small>計算のくふう</small></span><span class="arrow">▶</span></a>
-      </div>
-    </section>
-  </div>
+  <div class="subjects" id="subjects"></div>
+  <noscript>
+    <p style="text-align:center;font-size:20px;font-weight:800">
+      <a href="subjects/rika.html">理科</a>／<a href="subjects/shakai.html">社会</a>／
+      <a href="subjects/kokugo.html">国語</a>／<a href="subjects/sansu.html">算数</a>
+    </p>
+  </noscript>
 
   <footer>小学5年生・中学受験の学習用</footer>
 
+<script src="assets/units-data.js"></script>
 <script>
 (function () {
-  var crumb = document.getElementById('crumb');
-  document.querySelectorAll('.subject').forEach(function (sec) {
-    var head = sec.querySelector('button.head');
-    var toggle = sec.querySelector('.toggle');
-    head.addEventListener('click', function () {
-      var willOpen = !sec.classList.contains('open');
-      document.querySelectorAll('.subject.open').forEach(function (o) {
-        o.classList.remove('open');
-        o.querySelector('button.head').setAttribute('aria-expanded', 'false');
-        o.querySelector('.toggle').textContent = '＋';
-      });
-      if (willOpen) {
-        sec.classList.add('open');
-        head.setAttribute('aria-expanded', 'true');
-        toggle.textContent = '－';
-        crumb.innerHTML = '🏠 ホーム<span class="sep">＞</span>' + sec.dataset.subject;
-      } else {
-        crumb.textContent = '🏠 ホーム';
-      }
-    });
-    sec.querySelectorAll('a.unit').forEach(function (a) {
-      a.addEventListener('click', function () {
-        var unit = a.querySelector('span').childNodes[0].textContent.trim();
-        crumb.innerHTML = '🏠 ホーム<span class="sep">＞</span>' + sec.dataset.subject +
-          '<span class="sep">＞</span>' + unit;
-      });
-    });
+  var wrap = document.getElementById('subjects');
+  (window.STUDY_SUBJECTS || []).forEach(function (s) {
+    var a = document.createElement('a');
+    a.className = 'subject';
+    a.href = 'subjects/' + s.id + '.html';
+    a.style.background = s.color;
+    a.innerHTML = '<div class="emoji"></div><div class="name"></div>' +
+      '<div class="desc"></div><div class="count"></div>';
+    a.querySelector('.emoji').textContent = s.emoji;
+    a.querySelector('.name').textContent = s.name;
+    a.querySelector('.desc').textContent = s.desc;
+    a.querySelector('.count').textContent = '単元 ' + s.units.length + 'こ ▶';
+    wrap.appendChild(a);
   });
 })();
 </script>
