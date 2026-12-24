@@ -54,6 +54,7 @@
   <div class="units" id="units"></div>
   <div class="homewrap"><a class="home" href="../index.html">🏠 ホームにもどる</a> <a class="home" href="../records.html">📝 きろく</a></div>
 
+<script src="../assets/favicon.js"></script>
 <script src="../assets/units-data.js"></script>
 <script src="../assets/records.js"></script>
 <script>
@@ -71,6 +72,8 @@
     var small = document.createElement('small');
     small.textContent = u.desc;
     label.appendChild(small);
+    if (u.round) { var rd = document.createElement('small');
+      rd.textContent = '📖 ' + u.round; label.appendChild(rd); }
     var rec = window.StudyRecords ? StudyRecords.latest(u.id) : null;
     if (rec) { var rs = document.createElement('small');
       rs.textContent = '前回: ' + rec.score + '／' + rec.max + '点（' + StudyRecords.fmtDate(rec.at) + '）';

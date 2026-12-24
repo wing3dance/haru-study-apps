@@ -212,6 +212,7 @@ button{font-family:inherit;cursor:pointer;min-height:52px;color:var(--ink)}
   #haru-crumb{max-width:960px;margin:10px auto 4px;padding:0 16px;font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;font-size:clamp(16px,3.5vw,20px);font-weight:800;color:#555}
   #haru-crumb a{color:inherit;text-decoration:none}
   #haru-crumb .sep{margin:0 8px;opacity:.5}
+  #haru-round{display:inline-block;margin-left:10px;background:#333;color:#ffd54d;font-size:clamp(13px,3vw,16px);font-weight:800;padding:4px 12px;border-radius:999px;vertical-align:middle}
   @media (prefers-color-scheme: dark){ #haru-crumb{color:#b8b4c8} }
   #haru-record-bar{position:fixed;right:12px;bottom:12px;z-index:9999;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end;font-family:"Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif}
   #haru-record-last{background:rgba(51,51,51,.85);color:#fff;font-weight:800;font-size:14px;padding:10px 14px;border-radius:999px}
@@ -224,7 +225,7 @@ button{font-family:inherit;cursor:pointer;min-height:52px;color:var(--ink)}
 <noscript><style>html{visibility:visible}</style></noscript>
 </head>
 <body>
-<nav id="haru-crumb" aria-label="現在地"><a href="../index.html">🏠 ホーム</a><span class="sep">＞</span><a href="../subjects/sansu.html">🔢 算数</a><span class="sep">＞</span><span>🧊 立体</span></nav>
+<nav id="haru-crumb" aria-label="現在地"><a href="../index.html">🏠 ホーム</a><span class="sep">＞</span><a href="../subjects/sansu.html">🔢 算数</a><span class="sep">＞</span><span>🧊 立体</span><span id="haru-round">📖 予習シリーズ 5年下 第17回「いろいろな立体の求積」</span></nav>
 <div class="wrap">
   <header class="lead">
     <div class="badge" aria-hidden="true">÷×</div>
@@ -1102,6 +1103,6 @@ sizeCanvas();
 
 <style>#haru-home-link{position:fixed;left:12px;bottom:12px;z-index:9999;background:#333;color:#fff;text-decoration:none;font-weight:800;font-size:17px;padding:12px 20px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.35);font-family:"Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif}#haru-home-link:active{transform:translateY(2px)}</style>
 <a id="haru-home-link" href="../index.html">🏠 ホーム</a>
-<script id="haru-unit-lock">(function(){function go(){var el=document.querySelector("button.tab[data-tab=\"3\"]");if(el)el.click();document.documentElement.style.visibility="visible";}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(go,30)});else setTimeout(go,30);})();</script><script>window.HARU_UNIT={"id":"sansu-rittai","subject":"sansu","name":"立体","panel":null,"index":3};</script><script src="../assets/records.js"></script>
+<script id="haru-unit-lock">(function(){function go(){var el=document.querySelector("button.tab[data-tab=\"3\"]");if(el)el.click();document.documentElement.style.visibility="visible";}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(go,30)});else setTimeout(go,30);})();</script><script>window.HARU_UNIT={"id":"sansu-rittai","subject":"sansu","name":"立体","panel":null,"index":3};</script><script src="../assets/favicon.js"></script><script src="../assets/records.js"></script>
 </body>
 </html>

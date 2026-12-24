@@ -31,6 +31,7 @@ rika.html / shakai.html / kokugo.html / sansu.html
      "name": "単元名",
      "emoji": "⭐",
      "desc": "一言説明",
+     "round": "予習シリーズ 5年下 第16回「電流と磁界」",  // 早稲アカの回表示（下記）
      "tab": "[data-panel=\"panel-xxx\"]",  // 単元を開くタブボタンのセレクタ
      "panel": "panel-xxx"       // パネル型（理科・社会）のみ。国語・算数は不要
    }
@@ -48,6 +49,26 @@ rika.html / shakai.html / kokugo.html / sansu.html
 4. 旧URL `rika.html#xxx` でも開けるようにしたい場合は、教科HTML末尾の
    リダイレクト用 `map` に `"xxx": "units/rika-xxx.html"` を追加する。
 5. 変更を main に push すると GitHub Pages に反映される。
+
+## 早稲アカの回表示（round）
+
+- `scripts/units.json` の各単元の `round` に、予習シリーズの回を書く
+  （例: `"予習シリーズ 5年下 第16回「電流と磁界」"`）。
+  複数回にまたがる単元は `"予習シリーズ 5年下 第16〜18回「…」"` のように範囲で書く。
+- 回が特定できない単元（知識・計算の基礎など）は、推測で回番号を付けず
+  `"知識・ことばの基礎"` のような表示にする。`round` を省略すると表示されない。
+- 表示場所: 単元ページのパンくず横のバッジ、教科ページの単元ボタン、
+  ホームの教科カード、記録ページの一覧と詳細。
+- 単元を追加したら `round` を指定して `node scripts/build-units.mjs` で再生成する。
+
+## ファビコン（DIO）
+
+- 全ページ共通で `assets/favicon.js` が DIO のアイコン
+  （`rel="icon"` と `apple-touch-icon`、180×180 PNG）を設定する。
+  iPadでホーム画面に追加したときもこのアイコンになる。
+- GitHubコネクタの push はテキスト（UTF-8）のみでバイナリPNGを送れないため、
+  画像は base64 で `assets/favicon.js` に埋め込んでいる。
+  元画像は `assets/media-generation-dio-favicon-*.webp`（リポジトリには含めない）。
 
 ## 学習記録（きろく）
 

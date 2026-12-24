@@ -26,6 +26,7 @@ const crumbStyle = `
   #haru-crumb{max-width:960px;margin:10px auto 4px;padding:0 16px;font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;font-size:clamp(16px,3.5vw,20px);font-weight:800;color:#555}
   #haru-crumb a{color:inherit;text-decoration:none}
   #haru-crumb .sep{margin:0 8px;opacity:.5}
+  #haru-round{display:inline-block;margin-left:10px;background:#333;color:#ffd54d;font-size:clamp(13px,3vw,16px);font-weight:800;padding:4px 12px;border-radius:999px;vertical-align:middle}
   @media (prefers-color-scheme: dark){ #haru-crumb{color:#b8b4c8} }
   #haru-record-bar{position:fixed;right:12px;bottom:12px;z-index:9999;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end;font-family:"Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif}
   #haru-record-last{background:rgba(51,51,51,.85);color:#fff;font-weight:800;font-size:14px;padding:10px 14px;border-radius:999px}
@@ -55,7 +56,8 @@ for (const subject of data.subjects) {
       `<nav id="haru-crumb" aria-label="現在地">` +
       `<a href="../index.html">🏠 ホーム</a><span class="sep">＞</span>` +
       `<a href="../subjects/${subject.id}.html">${subject.emoji} ${subject.name}</a><span class="sep">＞</span>` +
-      `<span>${unit.emoji} ${unit.name}</span></nav>`;
+      `<span>${unit.emoji} ${unit.name}</span>` +
+      (unit.round ? `<span id="haru-round">📖 ${unit.round}</span>` : '') + `</nav>`;
     html = html.replace(/<body[^>]*>/, (m) => m + '\n' + crumb);
 
     // ホームリンクを1階層上へ
@@ -76,6 +78,7 @@ for (const subject of data.subjects) {
     };
     const recordScripts =
       `<script>window.HARU_UNIT=${JSON.stringify(recordCfg)};</script>` +
+      `<script src="../assets/favicon.js"></script>` +
       `<script src="../assets/records.js"></script>`;
     if (tailScript.test(html)) {
       html = html.replace(tailScript, lock + recordScripts);

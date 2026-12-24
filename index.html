@@ -58,6 +58,7 @@
 
   <footer>小学5年生・中学受験の学習用</footer>
 
+<script src="assets/favicon.js"></script>
 <script src="assets/units-data.js"></script>
 <script>
 (function () {
@@ -73,6 +74,9 @@
     a.querySelector('.name').textContent = s.name;
     a.querySelector('.desc').textContent = s.desc;
     a.querySelector('.count').textContent = '単元 ' + s.units.length + 'こ ▶';
+    var rounds = s.units.map(function (u) { return u.round; }).filter(Boolean);
+    if (rounds.length) { var rd = document.createElement('div'); rd.className = 'desc';
+      rd.style.marginTop = '6px'; rd.textContent = '📖 ' + rounds.join('／'); a.appendChild(rd); }
     wrap.appendChild(a);
   });
 })();

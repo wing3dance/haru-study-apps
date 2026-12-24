@@ -16,7 +16,8 @@ window.STUDY_SUBJECTS = [
         "id": "rika-dousen",
         "name": "導線と方位磁針",
         "panel": "panel-wire",
-        "tab": "[data-panel=\"panel-wire\"]"
+        "tab": "[data-panel=\"panel-wire\"]",
+        "round": "予習シリーズ 5年下 第16回「電流と磁界」"
       },
       {
         "desc": "影は太陽の真反対",
@@ -25,7 +26,8 @@ window.STUDY_SUBJECTS = [
         "id": "rika-taiyou",
         "name": "太陽と影",
         "panel": "panel-shadow",
-        "tab": "[data-panel=\"panel-shadow\"]"
+        "tab": "[data-panel=\"panel-shadow\"]",
+        "round": "予習シリーズ 5年下 第17回「太陽の動き」"
       },
       {
         "desc": "東のほうが先に朝が来る",
@@ -34,7 +36,8 @@ window.STUDY_SUBJECTS = [
         "id": "rika-keido",
         "name": "経度と南中時刻",
         "panel": "panel-lon",
-        "tab": "[data-panel=\"panel-lon\"]"
+        "tab": "[data-panel=\"panel-lon\"]",
+        "round": "予習シリーズ 5年下 第18回「太陽と地球」"
       }
     ]
   },
@@ -54,7 +57,8 @@ window.STUDY_SUBJECTS = [
         "id": "shakai-nenpyo",
         "name": "年表ならべ",
         "panel": "panel-timeline",
-        "tab": "[data-panel=\"timeline\"]"
+        "tab": "[data-panel=\"timeline\"]",
+        "round": "予習シリーズ 5年下 第16〜18回「明治時代(2)・大正時代・昭和時代(1)」"
       },
       {
         "desc": "なぜ？をつなげる",
@@ -63,7 +67,8 @@ window.STUDY_SUBJECTS = [
         "id": "shakai-inga",
         "name": "因果の流れ",
         "panel": "panel-flow",
-        "tab": "[data-panel=\"flow\"]"
+        "tab": "[data-panel=\"flow\"]",
+        "round": "予習シリーズ 5年下 第16〜18回「明治時代(2)・大正時代・昭和時代(1)」"
       },
       {
         "desc": "人物と出来事のペア",
@@ -72,7 +77,8 @@ window.STUDY_SUBJECTS = [
         "id": "shakai-jinbutsu",
         "name": "人物マッチ",
         "panel": "panel-match",
-        "tab": "[data-panel=\"match\"]"
+        "tab": "[data-panel=\"match\"]",
+        "round": "予習シリーズ 5年下 第16〜18回「明治時代(2)・大正時代・昭和時代(1)」"
       }
     ]
   },
@@ -91,7 +97,8 @@ window.STUDY_SUBJECTS = [
         "hash": "douon",
         "id": "kokugo-douon",
         "name": "同音異義語",
-        "tab": "button.tab[data-tab=\"0\"]"
+        "tab": "button.tab[data-tab=\"0\"]",
+        "round": "知識・ことばの基礎"
       },
       {
         "desc": "読みから書く",
@@ -99,7 +106,8 @@ window.STUDY_SUBJECTS = [
         "hash": "kanji",
         "id": "kokugo-kanji",
         "name": "漢字書き取り",
-        "tab": "button.tab[data-tab=\"1\"]"
+        "tab": "button.tab[data-tab=\"1\"]",
+        "round": "知識・ことばの基礎"
       },
       {
         "desc": "空欄をうめる",
@@ -107,7 +115,8 @@ window.STUDY_SUBJECTS = [
         "hash": "kotowaza",
         "id": "kokugo-kotowaza",
         "name": "ことわざ・慣用句",
-        "tab": "button.tab[data-tab=\"2\"]"
+        "tab": "button.tab[data-tab=\"2\"]",
+        "round": "知識・ことばの基礎"
       },
       {
         "desc": "へん＋つくり",
@@ -115,7 +124,8 @@ window.STUDY_SUBJECTS = [
         "hash": "kumitate",
         "id": "kokugo-kumitate",
         "name": "漢字の組み立て",
-        "tab": "button.tab[data-tab=\"3\"]"
+        "tab": "button.tab[data-tab=\"3\"]",
+        "round": "知識・ことばの基礎"
       }
     ]
   },
@@ -134,7 +144,8 @@ window.STUDY_SUBJECTS = [
         "hash": "kosa",
         "id": "sansu-kosa",
         "name": "濃さ",
-        "tab": "button.tab[data-tab=\"0\"]"
+        "tab": "button.tab[data-tab=\"0\"]",
+        "round": "予習シリーズ 5年下 第16回「濃さと比」"
       },
       {
         "desc": "差と配分",
@@ -142,7 +153,8 @@ window.STUDY_SUBJECTS = [
         "hash": "hi",
         "id": "sansu-hi",
         "name": "比",
-        "tab": "button.tab[data-tab=\"1\"]"
+        "tab": "button.tab[data-tab=\"1\"]",
+        "round": "予習シリーズ 5年下 第1回「比の利用」"
       },
       {
         "desc": "単位換算も",
@@ -150,7 +162,8 @@ window.STUDY_SUBJECTS = [
         "hash": "hayasa",
         "id": "sansu-hayasa",
         "name": "速さ",
-        "tab": "button.tab[data-tab=\"2\"]"
+        "tab": "button.tab[data-tab=\"2\"]",
+        "round": "予習シリーズ 5年下 第18回「いろいろな速さの問題」"
       },
       {
         "desc": "体積・表面積",
@@ -158,7 +171,8 @@ window.STUDY_SUBJECTS = [
         "hash": "rittai",
         "id": "sansu-rittai",
         "name": "立体",
-        "tab": "button.tab[data-tab=\"3\"]"
+        "tab": "button.tab[data-tab=\"3\"]",
+        "round": "予習シリーズ 5年下 第17回「いろいろな立体の求積」"
       },
       {
         "desc": "計算のくふう",
@@ -166,7 +180,8 @@ window.STUDY_SUBJECTS = [
         "hash": "gyakusan",
         "id": "sansu-gyakusan",
         "name": "逆算",
-        "tab": "button.tab[data-tab=\"4\"]"
+        "tab": "button.tab[data-tab=\"4\"]",
+        "round": "計算の基礎"
       }
     ]
   }

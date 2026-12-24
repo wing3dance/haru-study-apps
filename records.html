@@ -66,6 +66,7 @@
   <p class="muted" style="margin-top:16px">記録はこのiPad（ブラウザ）の中に保存されているよ。ブラウザのデータを消すと記録も消えるから気をつけてね。</p>
 </div>
 
+<script src="assets/favicon.js"></script>
 <script src="assets/units-data.js"></script>
 <script src="assets/records.js"></script>
 <script>
@@ -100,6 +101,9 @@
         var left = document.createElement('span');
         left.className = 'uname';
         left.textContent = u.emoji + ' ' + u.name;
+        if (u.round) { var rd = document.createElement('small');
+          rd.style.display = 'block'; rd.style.fontSize = '13px'; rd.style.opacity = '.7';
+          rd.textContent = '📖 ' + u.round; left.appendChild(rd); }
         var right = document.createElement('span');
         right.className = 'latest';
         right.style.color = s.dark;
@@ -160,6 +164,8 @@
     var h = document.createElement('h2');
     h.textContent = u.emoji + ' ' + u.name + '（' + s.name + '）の記録';
     box.appendChild(h);
+    if (u.round) { var rp = document.createElement('p'); rp.className = 'muted';
+      rp.textContent = '📖 ' + u.round; box.appendChild(rp); }
     if (!records.length) {
       var p = document.createElement('p');
       p.className = 'muted';
