@@ -27,6 +27,12 @@ const crumbStyle = `
   #haru-crumb a{color:inherit;text-decoration:none}
   #haru-crumb .sep{margin:0 8px;opacity:.5}
   @media (prefers-color-scheme: dark){ #haru-crumb{color:#b8b4c8} }
+  #haru-record-bar{position:fixed;right:12px;bottom:12px;z-index:9999;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end;font-family:"Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif}
+  #haru-record-last{background:rgba(51,51,51,.85);color:#fff;font-weight:800;font-size:14px;padding:10px 14px;border-radius:999px}
+  #haru-record-btn{background:#e08a1e;color:#fff;border:0;cursor:pointer;font-weight:800;font-size:17px;padding:12px 20px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.35);font-family:inherit}
+  #haru-record-btn:active{transform:translateY(2px)}
+  #haru-record-link{background:#333;color:#fff;text-decoration:none;font-weight:800;font-size:15px;padding:12px 16px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+  #haru-record-toast{position:fixed;right:12px;bottom:76px;background:#2e9e5b;color:#fff;font-weight:800;font-size:16px;padding:12px 18px;border-radius:16px;opacity:0;transition:opacity .3s;pointer-events:none}
 </style>
 <noscript><style>html{visibility:visible}</style></noscript>`;
 
@@ -62,10 +68,19 @@ for (const subject of data.subjects) {
       `document.documentElement.style.visibility="visible";}` +
       `if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(go,30)});else setTimeout(go,30);})();</script>`;
     const tailScript = /<script>(?:(?!<\/script>)[\s\S])*?(?:location\.hash|haru-redirect)(?:(?!<\/script>)[\s\S])*?<\/script>/;
+    // 学習記録（assets/records.js）: 単元ID等を渡して自動記録＋記録ボタンを付ける
+    const tabIndex = (unit.tab.match(/data-tab="(\d+)"/) || [])[1];
+    const recordCfg = {
+      id: unit.id, subject: subject.id, name: unit.name,
+      panel: unit.panel || null, index: tabIndex != null ? +tabIndex : null,
+    };
+    const recordScripts =
+      `<script>window.HARU_UNIT=${JSON.stringify(recordCfg)};</script>` +
+      `<script src="../assets/records.js"></script>`;
     if (tailScript.test(html)) {
-      html = html.replace(tailScript, lock);
+      html = html.replace(tailScript, lock + recordScripts);
     } else {
-      html = html.replace('</body>', lock + '\n</body>');
+      html = html.replace('</body>', lock + recordScripts + '\n</body>');
     }
 
     writeFileSync(join(root, 'units', unit.id + '.html'), html);

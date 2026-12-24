@@ -52,9 +52,10 @@
   </div>
   <p class="sub">単元をタッチしてスタート！</p>
   <div class="units" id="units"></div>
-  <div class="homewrap"><a class="home" href="../index.html">🏠 ホームにもどる</a></div>
+  <div class="homewrap"><a class="home" href="../index.html">🏠 ホームにもどる</a> <a class="home" href="../records.html">📝 きろく</a></div>
 
 <script src="../assets/units-data.js"></script>
+<script src="../assets/records.js"></script>
 <script>
 (function () {
   var subject = (window.STUDY_SUBJECTS || []).filter(function (s) { return s.id === 'sansu'; })[0];
@@ -70,6 +71,10 @@
     var small = document.createElement('small');
     small.textContent = u.desc;
     label.appendChild(small);
+    var rec = window.StudyRecords ? StudyRecords.latest(u.id) : null;
+    if (rec) { var rs = document.createElement('small');
+      rs.textContent = '前回: ' + rec.score + '／' + rec.max + '点（' + StudyRecords.fmtDate(rec.at) + '）';
+      label.appendChild(rs); }
     wrap.appendChild(a);
   });
 })();
