@@ -38,7 +38,8 @@ body{
   min-height:100vh;
   padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
 }
-button{font-family:inherit;cursor:pointer;min-height:52px}
+button{font-family:inherit;cursor:pointer;min-height:52px;touch-action:manipulation}
+a{touch-action:manipulation}
 .wrap{max-width:1020px;margin:0 auto;padding:18px 16px 56px}
 .lead{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:4px 2px 16px}
 .lead .pencil{
@@ -126,7 +127,7 @@ button{font-family:inherit;cursor:pointer;min-height:52px}
   border-radius:14px;overflow:hidden;box-shadow:5px 5px 0 rgba(30,42,74,.85);
   container-type:inline-size;touch-action:none;user-select:none;-webkit-user-select:none;
 }
-.cells{position:absolute;inset:0;display:flex}
+.cells{position:absolute;inset:0;display:flex;pointer-events:none}
 .cell{flex:1;position:relative;border-right:2px solid var(--grid)}
 .cell:last-child{border-right:0}
 .cell::before,.cell::after{content:"";position:absolute;background:transparent}
@@ -143,7 +144,7 @@ button{font-family:inherit;cursor:pointer;min-height:52px}
 }
 .paper.trace .sample span{opacity:1;color:rgba(120,140,190,.34)}
 .paper.revealed .sample span{opacity:1;color:rgba(220,38,38,.42)}
-.paper canvas{position:absolute;inset:0;width:100%;height:100%;z-index:2;touch-action:none;display:block}
+.paper canvas{position:absolute;inset:0;width:100%;height:100%;z-index:2;touch-action:none;display:block;-webkit-touch-callout:none}
 .tools{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:14px}
 .tool{
   border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;
@@ -502,6 +503,8 @@ function HandWidget(mountId, label){
   this.strokes = [];        // {color, eraser, points:[{x,y,w}]} 座標は0-1
   this.current = null;
   this.activePointer = null;
+  this.activePointerType = null;
+  this.penSeenAt = 0;       // Apple Pencilのホバー/描画時刻（手のひら誤入力対策）
   this.color = INK_COLORS[0].value;
   this.eraserOn = false;
   this.answer = "";
@@ -557,10 +560,24 @@ function HandWidget(mountId, label){
     }
     return base;
   }
+  // Apple Pencilが近づいた（ホバー）ら記録し、直後の手のひらタッチを描画に使わない
+  this.canvas.addEventListener("pointermove", function(e){
+    if (e.pointerType === "pen") self.penSeenAt = Date.now();
+  }, { passive: true });
   this.canvas.addEventListener("pointerdown", function(e){
-    if (self.activePointer !== null) return; // 2本目（手のひら等）は無視
+    if (e.pointerType === "pen") self.penSeenAt = Date.now();
+    if (self.activePointer !== null){
+      // 手のひら（touch）が先に触れていても、ペンが来たらペンを優先して引き継ぐ
+      if (e.pointerType === "pen" && self.activePointerType === "touch"){
+        if (self.current && self.strokes[self.strokes.length - 1] === self.current) self.strokes.pop();
+        self.current = null; self.activePointer = null; self.activePointerType = null;
+      } else return; // 2本目（手のひら等）は無視
+    } else if (e.pointerType === "touch" && Date.now() - self.penSeenAt < 1500){
+      return; // ペン使用直後の手のひら誤入力を無視
+    }
     e.preventDefault();
     self.activePointer = e.pointerId;
+    self.activePointerType = e.pointerType;
     try { self.canvas.setPointerCapture(e.pointerId); } catch(err){}
     var pencilEraser = (e.buttons & 32) !== 0; // Apple Pencilの消しゴム側
     self.current = {
@@ -572,12 +589,16 @@ function HandWidget(mountId, label){
     self.current.points.push(p);
     self.strokes.push(self.current);
     self.redraw();
-  });
+  }, { passive: false });
   this.canvas.addEventListener("pointermove", function(e){
     if (self.activePointer !== e.pointerId || !self.current) return;
     e.preventDefault();
-    var events = (e.getCoalescedEvents ? e.getCoalescedEvents() : [e]);
-    if (!events.length) events = [e];
+    var events = [e];
+    try {
+      var coalesced = e.getCoalescedEvents ? e.getCoalescedEvents() : null;
+      if (coalesced && coalesced.length) events = coalesced;
+    } catch(err){}
+    if (events[events.length - 1] !== e) events = events.concat(e);
     events.forEach(function(ev){
       var p = pos(ev); p.w = widthFor(ev);
       var last = self.current.points[self.current.points.length - 1];
@@ -586,13 +607,14 @@ function HandWidget(mountId, label){
       }
     });
     self.redraw();
-  });
+  }, { passive: false });
   function end(e){
     if (self.activePointer !== e.pointerId) return;
-    self.activePointer = null; self.current = null;
+    self.activePointer = null; self.activePointerType = null; self.current = null;
   }
   this.canvas.addEventListener("pointerup", end);
   this.canvas.addEventListener("pointercancel", end);
+  this.canvas.addEventListener("lostpointercapture", end);
   this.canvas.addEventListener("contextmenu", function(e){ e.preventDefault(); });
 
   if (window.ResizeObserver){
@@ -602,7 +624,7 @@ function HandWidget(mountId, label){
 }
 HandWidget.prototype.setQuestion = function(answer){
   this.answer = answer;
-  this.strokes = []; this.current = null; this.activePointer = null;
+  this.strokes = []; this.current = null; this.activePointer = null; this.activePointerType = null;
   var n = answer.length;
   this.paper.style.setProperty("--cells", n);
   this.paper.style.width = "min(100%, " + (n * 300) + "px)";

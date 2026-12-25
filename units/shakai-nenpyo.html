@@ -68,7 +68,8 @@
         line-height: 1.55;
         padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
       }
-      button { font: inherit; cursor: pointer; color: inherit; }
+      button { font: inherit; cursor: pointer; color: inherit; touch-action: manipulation; }
+      a { touch-action: manipulation; }
       button:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
       .wrap { max-width: 880px; margin: 0 auto; padding: 18px 14px 40px; }
 
@@ -838,13 +839,17 @@
 
       function attachDrag(grip, card, idx) {
         grip.addEventListener("pointerdown", function (e) {
+          if (card.dataset.draggingId && !(e.pointerType === "pen" && card.dataset.draggingType === "touch")) return;
           e.preventDefault();
-          grip.setPointerCapture(e.pointerId);
+          card.dataset.draggingId = e.pointerId;
+          card.dataset.draggingType = e.pointerType;
+          try { grip.setPointerCapture(e.pointerId); } catch (err) {}
           var startY = e.clientY;
           var rowH = card.offsetHeight + 10;
           var target = idx;
           card.classList.add("dragging");
           function onMove(ev2) {
+            if (String(ev2.pointerId) !== card.dataset.draggingId) return;
             var dy = ev2.clientY - startY;
             card.style.transform = "translateY(" + dy + "px)";
             target = Math.max(0, Math.min(tl.order.length - 1, idx + Math.round(dy / rowH)));
@@ -852,7 +857,10 @@
               c.classList.toggle("drop-target", i === target && target !== idx);
             });
           }
-          function onUp() {
+          function onUp(ev2) {
+            if (ev2 && String(ev2.pointerId) !== card.dataset.draggingId) return;
+            delete card.dataset.draggingId;
+            delete card.dataset.draggingType;
             grip.removeEventListener("pointermove", onMove);
             grip.removeEventListener("pointerup", onUp);
             grip.removeEventListener("pointercancel", onUp);
@@ -864,7 +872,7 @@
           grip.addEventListener("pointermove", onMove);
           grip.addEventListener("pointerup", onUp);
           grip.addEventListener("pointercancel", onUp);
-        });
+        }, { passive: false });
       }
 
       document.getElementById("timeline-check").addEventListener("click", function () {
