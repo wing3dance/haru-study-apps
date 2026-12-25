@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
   <head>
-<meta name="haru-version" content="20261226-pen2">
+<meta name="haru-version" content="20261226-keep1">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -405,7 +405,7 @@
 <noscript><style>html{visibility:visible}</style></noscript>
 </head>
   <body>
-<nav id="haru-crumb" aria-label="現在地"><a href="../index.html?v=20261226-pen2">🏠 ホーム</a><span class="sep">＞</span><a href="../subjects/shakai.html?v=20261226-pen2">🏯 社会</a><span class="sep">＞</span><span>➡️ 因果の流れ</span><span id="haru-round">📖 予習シリーズ 5年下 第16〜18回「明治時代(2)・大正時代・昭和時代(1)」</span></nav>
+<nav id="haru-crumb" aria-label="現在地"><a href="../index.html?v=20261226-keep1">🏠 ホーム</a><span class="sep">＞</span><a href="../subjects/shakai.html?v=20261226-keep1">🏯 社会</a><span class="sep">＞</span><span>➡️ 因果の流れ</span><span id="haru-round">📖 予習シリーズ 5年下 第16〜18回「明治時代(2)・大正時代・昭和時代(1)」</span></nav>
     <main class="wrap">
       <p class="lead">
         明治→大正→昭和の出来事を、指で動かして「流れ」でつかもう。
@@ -429,7 +429,7 @@
         <div class="motto"><span class="tag">合言葉</span>年号は出来事とペアで思い出す。「1923震災 → 1925あめとむち」</div>
         <p class="howto">
           カードの<b>左のはし（≡）をつかんで上下にドラッグ</b>するか、右の<b>▲▼ボタン</b>で動かして、古い順（上）から新しい順（下）に並べよう。
-          年号は隠れているよ。並べ終わったら「こたえ合わせ」を押そう。正しい位置のカードには年号が表示されるよ。
+          年号は隠れているよ。並べ終わったら「こたえ合わせ」を押そう。正しい位置のカードには年号が表示されるよ。こたえ合わせのあと並べ直しても、○×とヒントは出たまま、その場で判定が更新されるよ。
           写真があるカードは、写真をタップすると大きく見られるよ。
         </p>
         <div class="chips" id="set-chips" role="group" aria-label="時代セットの選択"></div>
@@ -833,12 +833,41 @@
         });
       }
 
+      /* こたえ合わせ後の並べ替えでも正誤・ヒント・年号表示を消さず、
+         その時点の並びで再判定して表示を更新する。
+         表示を消すのは「シャッフルしてやり直す」とセット切替（resetTimeline）のときだけ。 */
+      function evaluateTimeline() {
+        var years = tl.order.map(function (id) { return EVENT_BY_ID[id].year; });
+        tl.correct = {};
+        var count = 0;
+        tl.order.forEach(function (id, i) {
+          var y = years[i];
+          var ok = true;
+          for (var j = 0; j < years.length; j++) {
+            if (j < i && years[j] > y) ok = false;
+            if (j > i && years[j] < y) ok = false;
+          }
+          tl.correct[id] = ok;
+          if (ok) count++;
+        });
+        return count;
+      }
+
+      function updateTimelineBanner(count) {
+        if (count === tl.order.length) {
+          tlBanner.className = "banner show good";
+          tlBanner.textContent = "○ ぜんぶ正しい順番に並んだね！年号も表示したよ。声に出して「年号＋出来事」で読み直してみよう。";
+        } else {
+          tlBanner.className = "banner show retry";
+          tlBanner.textContent = count + "枚が正しい位置だよ。×のカードのヒントを読んで、前後の出来事との関係を考えて並べ直してみよう。";
+        }
+      }
+
       function moveCard(from, to) {
         if (to < 0 || to >= tl.order.length) return;
         var id = tl.order.splice(from, 1)[0];
         tl.order.splice(to, 0, id);
-        tl.checked = false;
-        tlBanner.className = "banner";
+        if (tl.checked) updateTimelineBanner(evaluateTimeline());
         renderTimeline();
       }
 
@@ -881,28 +910,9 @@
       }
 
       document.getElementById("timeline-check").addEventListener("click", function () {
-        var years = tl.order.map(function (id) { return EVENT_BY_ID[id].year; });
-        tl.correct = {};
-        var count = 0;
-        tl.order.forEach(function (id, i) {
-          var y = years[i];
-          var ok = true;
-          for (var j = 0; j < years.length; j++) {
-            if (j < i && years[j] > y) ok = false;
-            if (j > i && years[j] < y) ok = false;
-          }
-          tl.correct[id] = ok;
-          if (ok) count++;
-        });
         tl.checked = true;
+        updateTimelineBanner(evaluateTimeline());
         renderTimeline();
-        if (count === tl.order.length) {
-          tlBanner.className = "banner show good";
-          tlBanner.textContent = "○ ぜんぶ正しい順番に並んだね！年号も表示したよ。声に出して「年号＋出来事」で読み直してみよう。";
-        } else {
-          tlBanner.className = "banner show retry";
-          tlBanner.textContent = count + "枚が正しい位置だよ。×のカードのヒントを読んで、前後の出来事との関係を考えて並べ直してみよう。";
-        }
         tlBanner.scrollIntoView({ block: "nearest", behavior: "smooth" });
       });
       document.getElementById("timeline-shuffle").addEventListener("click", resetTimeline);
@@ -1000,7 +1010,7 @@
         }
       ];
 
-      var flow = { idx: 0, placed: {}, selected: null, checked: false, correct: {} };
+      var flow = { idx: 0, placed: {}, selected: null, checked: false, correct: {}, whyOpen: {} };
       var flowChips = document.getElementById("flow-chips");
       var flowStepsEl = document.getElementById("flow-steps");
       var flowBankEl = document.getElementById("flow-bank");
@@ -1035,6 +1045,7 @@
         flow.selected = null;
         flow.checked = false;
         flow.correct = {};
+        flow.whyOpen = {};
         bankOrder = shuffle(flowChoices(FLOWS[flow.idx]).map(function (c) { return c.key; }));
         flowBanner.className = "banner";
         flowBanner.textContent = "";
@@ -1054,7 +1065,7 @@
           var placedKey = flow.placed[i];
           var card = el(isSlot ? "button" : "div", "step" + (s.given ? " given" : " slot"));
           if (isSlot && placedKey) card.classList.add("filled");
-          if (flow.checked && isSlot) card.classList.add(flow.correct[i] ? "correct" : "wrong");
+          if (flow.checked && isSlot && placedKey) card.classList.add(flow.correct[i] ? "correct" : "wrong");
 
           var head = el("div", "step-head");
           head.appendChild(el("span", "num", String(i + 1)));
@@ -1081,10 +1092,11 @@
             var whyBtn = el("span", "why-btn", "なぜ？");
             whyBtn.setAttribute("role", "button");
             whyBtn.setAttribute("tabindex", "0");
-            var whyText = el("div", "why-text", s.why);
+            var whyText = el("div", "why-text" + (flow.whyOpen[i] ? " show" : ""), s.why);
             function toggleWhy(ev) {
               ev.stopPropagation();
-              whyText.classList.toggle("show");
+              flow.whyOpen[i] = !flow.whyOpen[i];
+              whyText.classList.toggle("show", !!flow.whyOpen[i]);
             }
             whyBtn.addEventListener("click", toggleWhy);
             whyBtn.addEventListener("keydown", function (ev) {
@@ -1098,14 +1110,13 @@
             card.addEventListener("click", function () {
               if (placedKey) {
                 delete flow.placed[i];
-                flow.checked = false;
-                flowBanner.className = "banner";
+                /* こたえ合わせ後は、カードを戻しても○×表示を消さず再判定する */
+                if (flow.checked) updateFlowBanner(evaluateFlow());
                 renderFlow();
               } else if (flow.selected) {
                 flow.placed[i] = flow.selected;
                 flow.selected = null;
-                flow.checked = false;
-                flowBanner.className = "banner";
+                if (flow.checked) updateFlowBanner(evaluateFlow());
                 renderFlow();
               }
             });
@@ -1133,15 +1144,10 @@
         });
       }
 
-      document.getElementById("flow-check").addEventListener("click", function () {
+      /* こたえ合わせ後の入れ直しでも○×表示を消さず、その時点の配置で再判定する。
+         表示を消すのは「やり直す」と流れ切替（resetFlow）のときだけ。 */
+      function evaluateFlow() {
         var f = FLOWS[flow.idx];
-        var blanks = f.steps.filter(function (s) { return !s.given; }).length;
-        var filled = Object.keys(flow.placed).length;
-        if (filled < blanks) {
-          flowBanner.className = "banner show retry";
-          flowBanner.textContent = "まだ空いている場所が" + (blanks - filled) + "つあるよ。カードを全部入れてから、こたえ合わせをしよう。";
-          return;
-        }
         flow.correct = {};
         var count = 0;
         f.steps.forEach(function (s, i) {
@@ -1150,15 +1156,37 @@
           flow.correct[i] = ok;
           if (ok) count++;
         });
-        flow.checked = true;
-        renderFlow();
-        if (count === blanks) {
+        return count;
+      }
+
+      function updateFlowBanner(count) {
+        var f = FLOWS[flow.idx];
+        var blanks = f.steps.filter(function (s) { return !s.given; }).length;
+        var filled = Object.keys(flow.placed).length;
+        if (filled < blanks) {
+          flowBanner.className = "banner show retry";
+          flowBanner.textContent = "まだ空いている場所が" + (blanks - filled) + "つあるよ。入っているカードの○×はそのまま表示しているから、残りも入れてみよう。";
+        } else if (count === blanks) {
           flowBanner.className = "banner show good";
           flowBanner.textContent = "○ 流れが全部つながったね！「なぜ？」ボタンを全部開いて、理由を声に出して読んでみよう。";
         } else {
           flowBanner.className = "banner show retry";
-          flowBanner.textContent = count + "つが正しい場所だよ。×のカードをタップして下に戻し、「なぜこの順番か」を考えて入れ直してみよう。";
+          flowBanner.textContent = count + "つが正しい場所だよ。×のカードをタップして下に戻し、「なぜこの順番か」を考えて入れ直してみよう。○×は出たまま更新されるよ。";
         }
+      }
+
+      document.getElementById("flow-check").addEventListener("click", function () {
+        var f = FLOWS[flow.idx];
+        var blanks = f.steps.filter(function (s) { return !s.given; }).length;
+        var filled = Object.keys(flow.placed).length;
+        if (filled < blanks && !flow.checked) {
+          flowBanner.className = "banner show retry";
+          flowBanner.textContent = "まだ空いている場所が" + (blanks - filled) + "つあるよ。カードを全部入れてから、こたえ合わせをしよう。";
+          return;
+        }
+        flow.checked = true;
+        updateFlowBanner(evaluateFlow());
+        renderFlow();
         flowBanner.scrollIntoView({ block: "nearest", behavior: "smooth" });
       });
       document.getElementById("flow-reset").addEventListener("click", resetFlow);
@@ -1514,13 +1542,13 @@
     </script>
   
 <style>#haru-home-link{position:fixed;left:12px;bottom:12px;z-index:9999;background:#333;color:#fff;text-decoration:none;font-weight:800;font-size:17px;padding:12px 20px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.35);font-family:"Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif}#haru-home-link:active{transform:translateY(2px)}</style>
-<a id="haru-home-link" href="../index.html?v=20261226-pen2">🏠 ホーム</a>
-<script id="haru-unit-lock">(function(){function go(){var el=document.querySelector("[data-panel=\"flow\"]");if(el)el.click();document.documentElement.style.visibility="visible";}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(go,30)});else setTimeout(go,30);})();</script><script>window.HARU_UNIT={"id":"shakai-inga","subject":"shakai","name":"因果の流れ","panel":"panel-flow","index":null};</script><script src="../assets/favicon.js?v=20261226-pen2"></script><script src="../assets/records.js?v=20261226-pen2"></script>
+<a id="haru-home-link" href="../index.html?v=20261226-keep1">🏠 ホーム</a>
+<script id="haru-unit-lock">(function(){function go(){var el=document.querySelector("[data-panel=\"flow\"]");if(el)el.click();document.documentElement.style.visibility="visible";}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(go,30)});else setTimeout(go,30);})();</script><script>window.HARU_UNIT={"id":"shakai-inga","subject":"shakai","name":"因果の流れ","panel":"panel-flow","index":null};</script><script src="../assets/favicon.js?v=20261226-keep1"></script><script src="../assets/records.js?v=20261226-keep1"></script>
 
 <!-- haru-input-compat: ペン入力多重化＋診断表示（確認後にこのブロックごと削除可） -->
 <script id="haru-input-compat">
 (function(){
-  var VERSION="20261226-pen2"; window.HARU_VERSION=VERSION;
+  var VERSION="20261226-keep1"; window.HARU_VERSION=VERSION;
   var badge=document.createElement("div"); badge.id="haru-input-badge";
   badge.textContent="入力: -  v"+VERSION;
   badge.setAttribute("style","position:fixed;left:8px;bottom:72px;z-index:100000;background:rgba(0,0,0,.55);color:#fff;font:700 11px/1.4 sans-serif;padding:3px 8px;border-radius:999px;pointer-events:none;opacity:.85");
