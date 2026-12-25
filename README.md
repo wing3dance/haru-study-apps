@@ -114,3 +114,8 @@ rika.html / shakai.html / kokugo.html / sansu.html
 - 単元ページ（`units/` 配下）と `assets/units-data.js` は自動生成。
   直接編集せず、教科アプリ本体と `scripts/units.json` を直して再生成する。
 - 個人情報（氏名・学校名）は入れない。
+
+
+## キャッシュとペン入力（20261226-pen2）
+- 全ページに `?v=20261226-pen2` のバージョンクエリと no-cache メタを入れ、古いJS/HTMLを掴まないようにしています。更新時は全ファイルのバージョン文字列を一括置換し、`scripts/build-units.mjs` の VERSION も合わせてください。
+- 教科HTML末尾の `haru-input-compat` ブロックが、pointerdown が来ない環境で touch から pointer イベントを合成し、画面左下に小さな診断表示「入力: pen/touch/mouse」を出します。ペン動作確認が済んだらこのブロックごと削除できます（削除時は build-units.mjs の存在チェックも外すこと）。

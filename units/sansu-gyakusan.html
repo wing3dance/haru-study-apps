@@ -2,6 +2,11 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
+<meta name="haru-version" content="20261226-pen2">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:,">
@@ -226,7 +231,7 @@ a{touch-action:manipulation}
 <noscript><style>html{visibility:visible}</style></noscript>
 </head>
 <body>
-<nav id="haru-crumb" aria-label="現在地"><a href="../index.html">🏠 ホーム</a><span class="sep">＞</span><a href="../subjects/sansu.html">🔢 算数</a><span class="sep">＞</span><span>↩️ 逆算</span><span id="haru-round">📖 計算の基礎</span></nav>
+<nav id="haru-crumb" aria-label="現在地"><a href="../index.html?v=20261226-pen2">🏠 ホーム</a><span class="sep">＞</span><a href="../subjects/sansu.html?v=20261226-pen2">🔢 算数</a><span class="sep">＞</span><span>↩️ 逆算</span><span id="haru-round">📖 計算の基礎</span></nav>
 <div class="wrap">
   <header class="lead">
     <div class="badge" aria-hidden="true">÷×</div>
@@ -1053,10 +1058,10 @@ canvas.addEventListener("pointerdown",function(e){
   if(activeId!==null){
     /* 手のひら（touch）が先に触れていても、ペンが来たらペンを優先して引き継ぐ */
     if(e.pointerType==="pen"&&activeType==="touch"){curStroke=null;activeId=null;activeType=null;}
+    else if(e.pointerType==="pen"&&activeType==="pen"){curStroke=null;activeId=null;activeType=null;}
     else return;                            /* 2本目（手のひら等）は無視 */
-  }else if(e.pointerType==="touch"&&Date.now()-penSeenAt<1500){
-    return;                                 /* ペン使用直後の手のひら誤入力を無視 */
   }
+  /* touchは拒否しない: ペンがtouchとして届く環境でも描けるようにする */
   e.preventDefault();
   activeId=e.pointerId;activeType=e.pointerType;
   try{canvas.setPointerCapture(e.pointerId);}catch(err){}
@@ -1118,7 +1123,81 @@ sizeCanvas();
 </script>
 
 <style>#haru-home-link{position:fixed;left:12px;bottom:12px;z-index:9999;background:#333;color:#fff;text-decoration:none;font-weight:800;font-size:17px;padding:12px 20px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.35);font-family:"Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif}#haru-home-link:active{transform:translateY(2px)}</style>
-<a id="haru-home-link" href="../index.html">🏠 ホーム</a>
-<script id="haru-unit-lock">(function(){function go(){var el=document.querySelector("button.tab[data-tab=\"4\"]");if(el)el.click();document.documentElement.style.visibility="visible";}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(go,30)});else setTimeout(go,30);})();</script><script>window.HARU_UNIT={"id":"sansu-gyakusan","subject":"sansu","name":"逆算","panel":null,"index":4};</script><script src="../assets/favicon.js"></script><script src="../assets/records.js"></script>
+<a id="haru-home-link" href="../index.html?v=20261226-pen2">🏠 ホーム</a>
+<script id="haru-unit-lock">(function(){function go(){var el=document.querySelector("button.tab[data-tab=\"4\"]");if(el)el.click();document.documentElement.style.visibility="visible";}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(go,30)});else setTimeout(go,30);})();</script><script>window.HARU_UNIT={"id":"sansu-gyakusan","subject":"sansu","name":"逆算","panel":null,"index":4};</script><script src="../assets/favicon.js?v=20261226-pen2"></script><script src="../assets/records.js?v=20261226-pen2"></script>
+
+<!-- haru-input-compat: ペン入力多重化＋診断表示（確認後にこのブロックごと削除可） -->
+<script id="haru-input-compat">
+(function(){
+  var VERSION="20261226-pen2"; window.HARU_VERSION=VERSION;
+  var badge=document.createElement("div"); badge.id="haru-input-badge";
+  badge.textContent="入力: -  v"+VERSION;
+  badge.setAttribute("style","position:fixed;left:8px;bottom:72px;z-index:100000;background:rgba(0,0,0,.55);color:#fff;font:700 11px/1.4 sans-serif;padding:3px 8px;border-radius:999px;pointer-events:none;opacity:.85");
+  function addBadge(){ if(document.body&&!document.getElementById("haru-input-badge"))document.body.appendChild(badge); }
+  if(document.body)addBadge(); else document.addEventListener("DOMContentLoaded",addBadge);
+  function show(txt){ badge.textContent="入力: "+txt+"  v"+VERSION; }
+  var lastPointer={t:0,x:-9999,y:-9999};
+  document.addEventListener("pointerdown",function(e){
+    if(e.__haruSynthetic)return;
+    lastPointer={t:Date.now(),x:e.clientX,y:e.clientY};
+    show((e.pointerType||"?")+" p"+(e.pressure!=null?Number(e.pressure).toFixed(2):"-")+" "+Math.round(e.width||0)+"x"+Math.round(e.height||0));
+  },true);
+  document.addEventListener("mousedown",function(e){
+    if(Date.now()-lastPointer.t>300)show("mouse");
+  },true);
+  // pointerdownが来ない環境（Safariでペンがtouchだけになる等）向けに
+  // touchイベントからpointerイベントを合成して既存ハンドラへ渡す
+  var SEL="canvas,#compassG,#sunG,#townB,.grip";
+  var synth={}; // touch identifier -> {target,type}
+  function shimTarget(t){ return t&&t.closest?t.closest(SEL):null; }
+  function fire(type,target,touch,ptype){
+    var ev;
+    var opts={bubbles:true,cancelable:true,clientX:touch.clientX,clientY:touch.clientY,
+      pointerId:9000+touch.identifier,pointerType:ptype,isPrimary:true,
+      pressure:(touch.force>0?touch.force:0.5),
+      width:(touch.radiusX?touch.radiusX*2:1),height:(touch.radiusY?touch.radiusY*2:1),buttons:type==="pointerup"?0:1};
+    try{ ev=new PointerEvent(type,opts); }
+    catch(err){ ev=new Event(type,{bubbles:true,cancelable:true});
+      for(var k in opts)try{ev[k]=opts[k];}catch(e2){} }
+    ev.__haruSynthetic=true;
+    target.dispatchEvent(ev);
+  }
+  function inferType(touch){
+    // 筆圧があり接触半径が小さいtouchはペンとみなす（手のひらより優先させるため）
+    return (touch.force>0.01&&(!touch.radiusX||touch.radiusX<6))?"pen":"touch";
+  }
+  document.addEventListener("touchstart",function(e){
+    for(var i=0;i<e.changedTouches.length;i++){
+      var t=e.changedTouches[i], target=shimTarget(e.target);
+      var nearPointer=(Date.now()-lastPointer.t<150&&Math.abs(t.clientX-lastPointer.x)<40&&Math.abs(t.clientY-lastPointer.y)<40);
+      if(!nearPointer)show("touch f"+(t.force!=null?Number(t.force).toFixed(2):"-")+" r"+Math.round(t.radiusX||0));
+      if(!target||nearPointer)continue; // pointerdown済みなら二重発火させない
+      var ptype=inferType(t);
+      synth[t.identifier]={target:target,type:ptype};
+      fire("pointerdown",target,t,ptype);
+      e.preventDefault();
+    }
+  },{capture:true,passive:false});
+  document.addEventListener("touchmove",function(e){
+    for(var i=0;i<e.changedTouches.length;i++){
+      var t=e.changedTouches[i], s=synth[t.identifier];
+      if(!s)continue;
+      fire("pointermove",s.target,t,s.type);
+      e.preventDefault();
+    }
+  },{capture:true,passive:false});
+  function touchEnd(e){
+    for(var i=0;i<e.changedTouches.length;i++){
+      var t=e.changedTouches[i], s=synth[t.identifier];
+      if(!s)continue;
+      fire(e.type==="touchcancel"?"pointercancel":"pointerup",s.target,t,s.type);
+      delete synth[t.identifier];
+    }
+  }
+  document.addEventListener("touchend",touchEnd,true);
+  document.addEventListener("touchcancel",touchEnd,true);
+})();
+</script>
+
 </body>
 </html>

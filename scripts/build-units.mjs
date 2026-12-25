@@ -8,6 +8,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const VERSION = '20261226-pen2'; // キャッシュ回避用。更新時は全ページの ?v= と合わせて上げる
 const data = JSON.parse(readFileSync(join(root, 'scripts/units.json'), 'utf8'));
 
 // ホーム／教科ページが使う単元データ
@@ -41,6 +42,9 @@ for (const subject of data.subjects) {
   const source = readFileSync(join(root, subject.source), 'utf8');
   // 社会の歴史写真は教科アプリ本体（shakai.html）の PHOTOS に定義する。
   // 単元ページ生成で消えないよう、生成元に写真定義と写真クイズがあることを確認する。
+  if (!source.includes('id="haru-input-compat"')) {
+    throw new Error(subject.source + ' にペン入力互換（haru-input-compat）がありません');
+  }
   if (subject.id === 'shakai' && (!source.includes('var PHOTOS') || !source.includes('id="photo-quiz"'))) {
     throw new Error('shakai.html に歴史写真（PHOTOS）または写真クイズがありません');
   }
@@ -59,14 +63,14 @@ for (const subject of data.subjects) {
     // パンくずを body 先頭に
     const crumb =
       `<nav id="haru-crumb" aria-label="現在地">` +
-      `<a href="../index.html">🏠 ホーム</a><span class="sep">＞</span>` +
-      `<a href="../subjects/${subject.id}.html">${subject.emoji} ${subject.name}</a><span class="sep">＞</span>` +
+      `<a href="../index.html?v=${VERSION}">🏠 ホーム</a><span class="sep">＞</span>` +
+      `<a href="../subjects/${subject.id}.html?v=${VERSION}">${subject.emoji} ${subject.name}</a><span class="sep">＞</span>` +
       `<span>${unit.emoji} ${unit.name}</span>` +
       (unit.round ? `<span id="haru-round">📖 ${unit.round}</span>` : '') + `</nav>`;
     html = html.replace(/<body[^>]*>/, (m) => m + '\n' + crumb);
 
     // ホームリンクを1階層上へ
-    html = html.replace('id="haru-home-link" href="index.html"', 'id="haru-home-link" href="../index.html"');
+    html = html.replace(/id="haru-home-link" href="index\.html(\?v=[^"]*)?"/, 'id="haru-home-link" href="../index.html?v=' + VERSION + '"');
 
     // 末尾のハッシュ／リダイレクトスクリプトを「この単元に固定」スクリプトへ差し替え
     const lock =
@@ -83,8 +87,8 @@ for (const subject of data.subjects) {
     };
     const recordScripts =
       `<script>window.HARU_UNIT=${JSON.stringify(recordCfg)};</script>` +
-      `<script src="../assets/favicon.js"></script>` +
-      `<script src="../assets/records.js"></script>`;
+      `<script src="../assets/favicon.js?v=${VERSION}"></script>` +
+      `<script src="../assets/records.js?v=${VERSION}"></script>`;
     if (tailScript.test(html)) {
       html = html.replace(tailScript, lock + recordScripts);
     } else {

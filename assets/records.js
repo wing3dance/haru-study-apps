@@ -112,7 +112,7 @@
     bar.innerHTML =
       '<span id="haru-record-last"></span>' +
       '<button id="haru-record-btn" type="button">📝 きろくする</button>' +
-      '<a id="haru-record-link" href="../records.html#' + cfg.id + '">きろくを見る</a>' +
+      '<a id="haru-record-link" href="../records.html?v=20261226-pen2#' + cfg.id + '">きろくを見る</a>' +
       '<span id="haru-record-toast" role="status"></span>';
     document.body.appendChild(bar);
     showLast();
