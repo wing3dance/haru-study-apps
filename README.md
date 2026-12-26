@@ -116,21 +116,21 @@ rika.html / shakai.html / kokugo.html / sansu.html
 - 個人情報（氏名・学校名）は入れない。
 
 
-## キャッシュとペン入力（20261226-douon1）
-- 全ページに `?v=20261226-douon1` のバージョンクエリと no-cache メタを入れ、古いJS/HTMLを掴まないようにしています。更新時は全ファイルのバージョン文字列を一括置換し、`scripts/build-units.mjs` の VERSION も合わせてください。
+## キャッシュとペン入力（20261226-douon3d1）
+- 全ページに `?v=20261226-douon3d1` のバージョンクエリと no-cache メタを入れ、古いJS/HTMLを掴まないようにしています。更新時は全ファイルのバージョン文字列を一括置換し、`scripts/build-units.mjs` の VERSION も合わせてください。
 - 教科HTML末尾の `haru-input-compat` ブロックが、pointerdown が来ない環境で touch から pointer イベントを合成し、画面左下に小さな診断表示「入力: pen/touch/mouse」を出します。ペン動作確認が済んだらこのブロックごと削除できます（削除時は build-units.mjs の存在チェックも外すこと）。
 - 社会「年表ならべ」「因果の流れ」は、こたえ合わせ後に並べ替え・入れ直しをしても
-  ○×・ヒント・年号表示を消さず、その時点の並びで再判定して更新する（20261226-douon1）。
+  ○×・ヒント・年号表示を消さず、その時点の並びで再判定して更新する（20261226-douon3d1）。
   表示を消すのは「シャッフルしてやり直す」「やり直す」とセット／流れ切替のときだけ。
 
-## 算数のアニメ風静止画（20261226-douon1）
+## 算数のアニメ風静止画（20261226-douon3d1）
 - 算数5単元（濃さ・比・速さ・立体・逆算）の問題文の上に、単元ごとのアニメ風静止画を表示する。
   画像は表示サイズに縮小・圧縮（720px幅・WebP、1枚47〜71KB）して `assets/math-art.js` に
   base64埋め込み（GitHubコネクタがバイナリpush不可のため）。元画像は `assets/math-art/`（リポジトリには含めない）。
 - 差し替え時は元画像を同じ手順で圧縮し直して `assets/math-art.js` を作り直し、バージョンを上げる。
   `sansu.html` の THEMES の `art` キー（kosa/hi/hayasa/rittai/gyakusan）と対応する。
 
-## 計算バースト（20261226-douon1）
+## 計算バースト（20261226-douon3d1）
 - 算数の新規単元 `sansu-battle`（計算バースト）。Roblox「九九バースト！」の仕組み
   （テンキー自力入力・制限時間・2秒以内正解でクリティカル・10問連続正解で必殺ワザ・
   レベルで制限時間短縮・ハート3つ・撃破数スコア）を中学受験の即答系
@@ -141,7 +141,7 @@ rika.html / shakai.html / kokugo.html / sansu.html
 - 間違えた問題は終了時に解説付きで一覧表示。自己ベスト（撃破数）は
   localStorage キー `haru-battle-best-v1`。学習記録は撃破数／答えた問題数で
   `assets/records.js` の `mode:"battle"` 分岐が記録する。
-- 3D演出（20261226-douon1）: Three.js（cdnjs r128）をCDN読み込みし、
+- 3D演出（20261226-douon3d1）: Three.js（cdnjs r128）をCDN読み込みし、
   神社・鳥居・桜・月夜のステージで忍者主人公が敵の大群（14体）を斬り飛ばす
   無双風演出。正解で斬撃＋敵が吹っ飛ぶ、クリティカルで金色粒子・画面シェイク・
   近くの敵も巻き込む、必殺で衝撃波＋敵一掃＋カメラズーム、間違いで敵が迫る。
@@ -149,7 +149,7 @@ rika.html / shakai.html / kokugo.html / sansu.html
   自動フォールバックする（`battle.html` の `id="battle-3d"` が本体、
   ゲーム側は `window.Battle3D` の attack/burst/hurt/setStreak/setPaused/reset を呼ぶ）。
 
-## 同音バースト（20261226-douon1）
+## 同音バースト（20261226-douon3d1）
 - 国語の新規単元 `kokugo-douon-battle`（同音バースト）。計算バーストと同型の
   バトル形式（制限時間・2秒以内正解でクリティカル・10問連続正解で必殺ワザ・
   レベルで制限時間短縮・ハート3つ・撃破数スコア）で、文の空欄に合う漢字を
@@ -159,7 +159,18 @@ rika.html / shakai.html / kokugo.html / sansu.html
 - 本体は単元専用ソース `douon-battle.html`（`scripts/units.json` の
   `source`/`standalone`）。`node scripts/build-units.mjs` で
   `units/kokugo-douon-battle.html` が生成される。直接開くと単元ページへ
-  リダイレクトする。演出は2D（絵文字＋CSSアニメーション）。
+  リダイレクトする。
+- 3D演出（20261226-douon3d1）: 計算バーストと同じThree.js（cdnjs r128）無双演出を
+  一段リアル寄りにしたもの。月明かりの影（PCFSoftシャドウ）＋石灯籠の暖色光と
+  ちらつき、手続きテクスチャ（草・石畳・鳥居の木目・瓦屋根・着物柄）、
+  空のグラデーションと霧、反った笠木・しめ縄・紙垂のある鳥居、本殿、
+  袴・袖・帯結び・髷・鍔付き刀と鞘の主人公、牙・眉・爪・光る目の敵14体、
+  蛍と花びらテクスチャの桜吹雪、2重の斬撃弧、必殺時のカメラ寄り＋回り込み。
+  正解で斬撃＋敵が吹っ飛ぶ、クリティカルで金色粒子・シェイク・巻き込み、
+  必殺で衝撃波＋敵一掃、間違いで敵が迫る。CDN読み込み失敗・WebGL不可時は
+  従来の2D表示に自動フォールバックする（`douon-battle.html` の
+  `id="douon-3d"` が本体、ゲーム側は `window.Battle3D` の
+  attack/burst/hurt/setStreak/setPaused/reset を呼ぶ）。
 - 間違えた問題は終了時に意味の違いの解説付きで一覧表示。自己ベスト（撃破数）は
   localStorage キー `haru-douon-battle-best-v1`。学習記録は撃破数／答えた問題数で
   `assets/records.js` の `mode:"battle"` 分岐が記録する。

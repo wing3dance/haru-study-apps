@@ -8,7 +8,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const VERSION = '20261226-douon1'; // キャッシュ回避用。更新時は全ページの ?v= と合わせて上げる
+const VERSION = '20261226-douon3d1'; // キャッシュ回避用。更新時は全ページの ?v= と合わせて上げる
 const data = JSON.parse(readFileSync(join(root, 'scripts/units.json'), 'utf8'));
 
 // ホーム／教科ページが使う単元データ
@@ -60,8 +60,8 @@ for (const subject of data.subjects) {
     if (unit.source === 'battle.html' && (!html.includes('id="stage3d"') || !html.includes('id="battle-3d"'))) {
       throw new Error(unit.source + ' に計算バースト3D演出（stage3d / battle-3d）がありません');
     }
-    if (unit.source === 'douon-battle.html' && !html.includes('id="choices"')) {
-      throw new Error(unit.source + ' に同音バースト選択肢（choices）がありません');
+    if (unit.source === 'douon-battle.html' && (!html.includes('id="choices"') || !html.includes('id="stage3d"') || !html.includes('id="douon-3d"'))) {
+      throw new Error(unit.source + ' に同音バースト選択肢（choices）または3D演出（stage3d / douon-3d）がありません');
     }
 
     // タイトルを単元名に
