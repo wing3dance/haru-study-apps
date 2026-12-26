@@ -116,16 +116,28 @@ rika.html / shakai.html / kokugo.html / sansu.html
 - 個人情報（氏名・学校名）は入れない。
 
 
-## キャッシュとペン入力（20261226-art1）
-- 全ページに `?v=20261226-art1` のバージョンクエリと no-cache メタを入れ、古いJS/HTMLを掴まないようにしています。更新時は全ファイルのバージョン文字列を一括置換し、`scripts/build-units.mjs` の VERSION も合わせてください。
+## キャッシュとペン入力（20261226-burst1）
+- 全ページに `?v=20261226-burst1` のバージョンクエリと no-cache メタを入れ、古いJS/HTMLを掴まないようにしています。更新時は全ファイルのバージョン文字列を一括置換し、`scripts/build-units.mjs` の VERSION も合わせてください。
 - 教科HTML末尾の `haru-input-compat` ブロックが、pointerdown が来ない環境で touch から pointer イベントを合成し、画面左下に小さな診断表示「入力: pen/touch/mouse」を出します。ペン動作確認が済んだらこのブロックごと削除できます（削除時は build-units.mjs の存在チェックも外すこと）。
 - 社会「年表ならべ」「因果の流れ」は、こたえ合わせ後に並べ替え・入れ直しをしても
-  ○×・ヒント・年号表示を消さず、その時点の並びで再判定して更新する（20261226-art1）。
+  ○×・ヒント・年号表示を消さず、その時点の並びで再判定して更新する（20261226-burst1）。
   表示を消すのは「シャッフルしてやり直す」「やり直す」とセット／流れ切替のときだけ。
 
-## 算数のアニメ風静止画（20261226-art1）
+## 算数のアニメ風静止画（20261226-burst1）
 - 算数5単元（濃さ・比・速さ・立体・逆算）の問題文の上に、単元ごとのアニメ風静止画を表示する。
   画像は表示サイズに縮小・圧縮（720px幅・WebP、1枚47〜71KB）して `assets/math-art.js` に
   base64埋め込み（GitHubコネクタがバイナリpush不可のため）。元画像は `assets/math-art/`（リポジトリには含めない）。
 - 差し替え時は元画像を同じ手順で圧縮し直して `assets/math-art.js` を作り直し、バージョンを上げる。
   `sansu.html` の THEMES の `art` キー（kosa/hi/hayasa/rittai/gyakusan）と対応する。
+
+## 計算バースト（20261226-burst1）
+- 算数の新規単元 `sansu-battle`（計算バースト）。Roblox「九九バースト！」の仕組み
+  （テンキー自力入力・制限時間・2秒以内正解でクリティカル・10問連続正解で必殺ワザ・
+  レベルで制限時間短縮・ハート3つ・撃破数スコア）を中学受験の即答系
+  （四則混合・逆算・分数小数変換・3.14の倍数・平方数・単位換算）に置き換えたWeb版。
+- 本体は単元専用ソース `battle.html`（`scripts/units.json` の `source`/`standalone`）。
+  `node scripts/build-units.mjs` で `units/sansu-battle.html` が生成される。
+  `battle.html` を直接開くと単元ページへリダイレクトする。
+- 間違えた問題は終了時に解説付きで一覧表示。自己ベスト（撃破数）は
+  localStorage キー `haru-battle-best-v1`。学習記録は撃破数／答えた問題数で
+  `assets/records.js` の `mode:"battle"` 分岐が記録する。

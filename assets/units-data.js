@@ -182,6 +182,16 @@ window.STUDY_SUBJECTS = [
         "name": "逆算",
         "tab": "button.tab[data-tab=\"4\"]",
         "round": "計算の基礎"
+      },
+      {
+        "desc": "10連続で必殺ワザ",
+        "emoji": "⚔️",
+        "hash": "battle",
+        "id": "sansu-battle",
+        "name": "計算バースト",
+        "source": "battle.html",
+        "standalone": true,
+        "round": "計算の基礎"
       }
     ]
   }

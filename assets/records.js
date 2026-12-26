@@ -67,6 +67,17 @@
       if (!m || +m[1] === 0) return null;
       return { score: +m[1], max: +m[2], complete: +m[1] >= +m[2] };
     }
+    if (cfg.mode === 'battle') {
+      var killsEl = document.getElementById('battleKills');
+      var ansEl = document.getElementById('battleAnswered');
+      var doneEl = document.getElementById('battleDone');
+      if (!killsEl || !ansEl || !doneEl) return null;
+      var answered = parseInt(ansEl.textContent, 10) || 0;
+      if (answered === 0) return null;
+      return { score: parseInt(killsEl.textContent, 10) || 0, max: answered,
+               complete: doneEl.textContent === '1',
+               run: doneEl.dataset ? doneEl.dataset.run : null };
+    }
     if (cfg.subject === 'sansu') {
       el = document.getElementById('themeStars');
       var q = document.getElementById('qnum');
@@ -84,7 +95,7 @@
   function trySave(force) {
     var cur = readScore();
     if (!cur || cur.score == null) return null;
-    var key = cur.score + '/' + cur.max;
+    var key = (cur.run ? cur.run + ':' : '') + cur.score + '/' + cur.max;
     if (!force && key === lastSavedKey) return null;
     lastSavedKey = key;
     return save(cfg.id, cur.score, cur.max);
@@ -97,12 +108,17 @@
     t.style.opacity = '1';
     setTimeout(function () { t.style.opacity = '0'; }, 2600);
   }
+  function scoreLabel(score, max) {
+    return cfg.mode === 'battle'
+      ? score + '体げきは（' + max + '問中）'
+      : score + '／' + max + '点';
+  }
   function showLast() {
     var el = document.getElementById('haru-record-last');
     if (!el) return;
     var rec = latest(cfg.id);
     el.textContent = rec
-      ? '前回: ' + rec.score + '／' + rec.max + '点（' + fmtDate(rec.at) + '）'
+      ? '前回: ' + scoreLabel(rec.score, rec.max) + '（' + fmtDate(rec.at) + '）'
       : 'まだ記録がないよ';
   }
 
@@ -112,7 +128,7 @@
     bar.innerHTML =
       '<span id="haru-record-last"></span>' +
       '<button id="haru-record-btn" type="button">📝 きろくする</button>' +
-      '<a id="haru-record-link" href="../records.html?v=20261226-keep1#' + cfg.id + '">きろくを見る</a>' +
+      '<a id="haru-record-link" href="../records.html?v=20261226-burst1#' + cfg.id + '">きろくを見る</a>' +
       '<span id="haru-record-toast" role="status"></span>';
     document.body.appendChild(bar);
     showLast();
@@ -120,7 +136,7 @@
     document.getElementById('haru-record-btn').addEventListener('click', function () {
       var rec = trySave(true);
       if (rec) {
-        toast('記録したよ！ ' + rec.score + '／' + rec.max + '点');
+        toast('記録したよ！ ' + scoreLabel(rec.score, rec.max));
         showLast();
       } else {
         toast('まず問題を解いてから押してね');
@@ -132,7 +148,7 @@
       var cur = readScore();
       if (cur && cur.complete && cur.score != null) {
         var rec = trySave(false);
-        if (rec) { toast('自動で記録したよ！ ' + rec.score + '／' + rec.max + '点'); showLast(); }
+        if (rec) { toast('自動で記録したよ！ ' + scoreLabel(rec.score, rec.max)); showLast(); }
       }
     });
     observer.observe(document.body, { childList: true, subtree: true, characterData: true });

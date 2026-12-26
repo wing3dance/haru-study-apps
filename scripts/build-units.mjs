@@ -8,7 +8,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const VERSION = '20261226-art1'; // キャッシュ回避用。更新時は全ページの ?v= と合わせて上げる
+const VERSION = '20261226-burst1'; // キャッシュ回避用。更新時は全ページの ?v= と合わせて上げる
 const data = JSON.parse(readFileSync(join(root, 'scripts/units.json'), 'utf8'));
 
 // ホーム／教科ページが使う単元データ
@@ -52,7 +52,11 @@ for (const subject of data.subjects) {
     throw new Error('shakai.html に歴史写真（PHOTOS）または写真クイズがありません');
   }
   for (const unit of subject.units) {
-    let html = source;
+    // 単元専用ソース（例: 計算バースト battle.html）がある場合はそちらを使う
+    let html = unit.source ? readFileSync(join(root, unit.source), 'utf8') : source;
+    if (unit.standalone && (!html.includes('id="battleKills"') || !html.includes('id="haru-input-compat"'))) {
+      throw new Error(unit.source + ' に計算バースト本体（battleKills / haru-input-compat）がありません');
+    }
 
     // タイトルを単元名に
     html = html.replace(/<title>[^<]*<\/title>/, `<title>${unit.name}｜${subject.name} 学習アプリ</title>`);
@@ -79,17 +83,20 @@ for (const subject of data.subjects) {
     html = html.replace(/id="haru-home-link" href="index\.html(\?v=[^"]*)?"/, 'id="haru-home-link" href="../index.html?v=' + VERSION + '"');
 
     // 末尾のハッシュ／リダイレクトスクリプトを「この単元に固定」スクリプトへ差し替え
-    const lock =
-      `<script id="haru-unit-lock">(function(){function go(){` +
-      `var el=document.querySelector(${JSON.stringify(unit.tab)});if(el)el.click();` +
-      `document.documentElement.style.visibility="visible";}` +
-      `if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(go,30)});else setTimeout(go,30);})();</script>`;
+    const lock = unit.standalone
+      ? `<script id="haru-unit-lock">(function(){function go(){document.documentElement.style.visibility="visible";}` +
+        `if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(go,30)});else setTimeout(go,30);})();</script>`
+      : `<script id="haru-unit-lock">(function(){function go(){` +
+        `var el=document.querySelector(${JSON.stringify(unit.tab)});if(el)el.click();` +
+        `document.documentElement.style.visibility="visible";}` +
+        `if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(go,30)});else setTimeout(go,30);})();</script>`;
     const tailScript = /<script>(?:(?!<\/script>)[\s\S])*?(?:location\.hash|haru-redirect)(?:(?!<\/script>)[\s\S])*?<\/script>/;
     // 学習記録（assets/records.js）: 単元ID等を渡して自動記録＋記録ボタンを付ける
-    const tabIndex = (unit.tab.match(/data-tab="(\d+)"/) || [])[1];
+    const tabIndex = unit.tab ? (unit.tab.match(/data-tab="(\d+)"/) || [])[1] : null;
     const recordCfg = {
       id: unit.id, subject: subject.id, name: unit.name,
       panel: unit.panel || null, index: tabIndex != null ? +tabIndex : null,
+      mode: unit.standalone ? 'battle' : null,
     };
     const recordScripts =
       `<script>window.HARU_UNIT=${JSON.stringify(recordCfg)};</script>` +
