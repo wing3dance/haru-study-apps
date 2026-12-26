@@ -8,7 +8,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const VERSION = '20261226-keep1'; // キャッシュ回避用。更新時は全ページの ?v= と合わせて上げる
+const VERSION = '20261226-art1'; // キャッシュ回避用。更新時は全ページの ?v= と合わせて上げる
 const data = JSON.parse(readFileSync(join(root, 'scripts/units.json'), 'utf8'));
 
 // ホーム／教科ページが使う単元データ
@@ -45,6 +45,9 @@ for (const subject of data.subjects) {
   if (!source.includes('id="haru-input-compat"')) {
     throw new Error(subject.source + ' にペン入力互換（haru-input-compat）がありません');
   }
+  if (subject.id === 'sansu' && (!source.includes('id="themeArt"') || !source.includes('assets/math-art.js'))) {
+    throw new Error('sansu.html に算数アニメ静止画（themeArt / math-art.js）がありません');
+  }
   if (subject.id === 'shakai' && (!source.includes('var PHOTOS') || !source.includes('id="photo-quiz"'))) {
     throw new Error('shakai.html に歴史写真（PHOTOS）または写真クイズがありません');
   }
@@ -68,6 +71,9 @@ for (const subject of data.subjects) {
       `<span>${unit.emoji} ${unit.name}</span>` +
       (unit.round ? `<span id="haru-round">📖 ${unit.round}</span>` : '') + `</nav>`;
     html = html.replace(/<body[^>]*>/, (m) => m + '\n' + crumb);
+
+    // 算数アニメ静止画の参照を1階層上へ
+    html = html.replace('src="assets/math-art.js', 'src="../assets/math-art.js');
 
     // ホームリンクを1階層上へ
     html = html.replace(/id="haru-home-link" href="index\.html(\?v=[^"]*)?"/, 'id="haru-home-link" href="../index.html?v=' + VERSION + '"');

@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="haru-version" content="20261226-keep1">
+<meta name="haru-version" content="20261226-art1">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -87,6 +87,7 @@ a{touch-action:manipulation}
 .qnum{font-weight:900;font-size:16px;color:var(--sub)}
 .type-chip{font-weight:900;font-size:14px;border:2px solid var(--line);border-radius:999px;padding:3px 13px;background:var(--bg)}
 .qstars{margin-left:auto;font-weight:900;font-size:17px}.qstars .s{color:var(--star)}
+.theme-art{display:block;width:100%;height:clamp(150px,26vw,230px);object-fit:cover;object-position:center 38%;border-radius:16px;margin-top:12px;border:3px solid var(--line)}
 .problem{font-size:clamp(21px,3.9vw,29px);font-weight:900;line-height:1.65;margin:14px 0 4px}
 .problem b{color:var(--bad)}
 .diagram{margin:14px auto 4px;max-width:520px}
@@ -233,6 +234,7 @@ a{touch-action:manipulation}
         <span class="type-chip" id="typeChip"></span>
         <span class="qstars"><span class="s">★</span> <span id="themeStars">0</span></span>
       </div>
+      <img class="theme-art" id="themeArt" alt="単元のアニメ風イラスト">
       <p class="problem" id="problem"></p>
       <div class="diagram" id="diagram"></div>
 
@@ -280,6 +282,7 @@ a{touch-action:manipulation}
   </main>
 </div>
 <div class="star-burst" id="starBurst" aria-hidden="true"></div>
+<script src="assets/math-art.js?v=20261226-art1"></script>
 <script>
 "use strict";
 /* ---------- helpers ---------- */
@@ -780,15 +783,15 @@ function genInverse(kind){
 }
 
 var THEMES=[
-  {name:"濃さ",sub:"食塩水",kinds:5,gen:genSalt,
+  {name:"濃さ",art:"kosa",sub:"食塩水",kinds:5,gen:genSalt,
    aikotoba:"濃さは「食塩÷食塩水」。まず食塩の重さを出す！"},
-  {name:"比",sub:"差と配分",kinds:4,gen:genRatio,
+  {name:"比",art:"hi",sub:"差と配分",kinds:4,gen:genRatio,
    aikotoba:"比は「1つ分」を出す。差か合計か、どっちが何つ分か見分けよう！"},
-  {name:"速さ",sub:"単位換算も",kinds:5,gen:genSpeed,
+  {name:"速さ",art:"hayasa",sub:"単位換算も",kinds:5,gen:genSpeed,
    aikotoba:"速さは「は・じ・き」。単位をそろえて、概算で位を確かめる！"},
-  {name:"立体",sub:"体積・表面積",kinds:6,gen:genSolid,
+  {name:"立体",art:"rittai",sub:"体積・表面積",kinds:6,gen:genSolid,
    aikotoba:"柱の体積は「底面積×高さ（長さ）」。3.14は最後にかける！"},
-  {name:"逆算",sub:"計算のくふう",kinds:6,gen:genInverse,
+  {name:"逆算",art:"gyakusan",sub:"計算のくふう",kinds:6,gen:genInverse,
    aikotoba:"逆算は「逆の順番でもどす」。25×4＝100、2.5×4＝10 を使おう！"}
 ];
 
@@ -894,6 +897,7 @@ function render(){
   $("typeChip").textContent=st.q.type;
   $("themeStars").textContent=st.stars;
   $("problem").innerHTML=st.q.text;
+  var artEl=$("themeArt"); if(window.MATH_ART&&MATH_ART[t.art]){if(artEl.dataset.art!==t.art){artEl.src=MATH_ART[t.art];artEl.dataset.art=t.art;}artEl.style.display="";}else{artEl.style.display="none";}
   $("diagram").innerHTML=st.q.diagram||"";
   /* estimate */
   var ec=$("estChoices"); ec.innerHTML="";
@@ -1104,13 +1108,13 @@ sizeCanvas();
 </script>
 
 <style>#haru-home-link{position:fixed;left:12px;bottom:12px;z-index:9999;background:#333;color:#fff;text-decoration:none;font-weight:800;font-size:17px;padding:12px 20px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.35);font-family:"Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif}#haru-home-link:active{transform:translateY(2px)}</style>
-<a id="haru-home-link" href="index.html?v=20261226-keep1">🏠 ホーム</a>
+<a id="haru-home-link" href="index.html?v=20261226-art1">🏠 ホーム</a>
 <script>/* haru-redirect: 旧URL（教科HTML＋ハッシュ）から単元ページへ */(function(){var map={"kosa": "units/sansu-kosa.html", "hi": "units/sansu-hi.html", "hayasa": "units/sansu-hayasa.html", "rittai": "units/sansu-rittai.html", "gyakusan": "units/sansu-gyakusan.html"};var h=(location.hash||"").replace("#","");location.replace(map[h]||"subjects/sansu.html");})();</script>
 
 <!-- haru-input-compat: ペン入力多重化＋診断表示（確認後にこのブロックごと削除可） -->
 <script id="haru-input-compat">
 (function(){
-  var VERSION="20261226-keep1"; window.HARU_VERSION=VERSION;
+  var VERSION="20261226-art1"; window.HARU_VERSION=VERSION;
   var badge=document.createElement("div"); badge.id="haru-input-badge";
   badge.textContent="入力: -  v"+VERSION;
   badge.setAttribute("style","position:fixed;left:8px;bottom:72px;z-index:100000;background:rgba(0,0,0,.55);color:#fff;font:700 11px/1.4 sans-serif;padding:3px 8px;border-radius:999px;pointer-events:none;opacity:.85");
