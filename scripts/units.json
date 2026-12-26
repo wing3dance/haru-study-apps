@@ -79,6 +79,16 @@
           "panel": "panel-match",
           "tab": "[data-panel=\"match\"]",
           "round": "予習シリーズ 5年下 第16〜18回「明治時代(2)・大正時代・昭和時代(1)」"
+        },
+        {
+          "desc": "年と出来事から人物を選ぶ",
+          "emoji": "⚔️",
+          "hash": "jinbutsu-battle",
+          "id": "shakai-jinbutsu-battle",
+          "name": "人物バースト",
+          "source": "jinbutsu-battle.html",
+          "standalone": true,
+          "round": "歴史・人物（鎌倉〜昭和）"
         }
       ]
     },

@@ -8,7 +8,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const VERSION = '20261226-run1'; // キャッシュ回避用。更新時は全ページの ?v= と合わせて上げる
+const VERSION = '20261226-jinbutsu1'; // キャッシュ回避用。更新時は全ページの ?v= と合わせて上げる
 const data = JSON.parse(readFileSync(join(root, 'scripts/units.json'), 'utf8'));
 
 // ホーム／教科ページが使う単元データ
@@ -62,6 +62,9 @@ for (const subject of data.subjects) {
     }
     if (unit.source === 'douon-battle.html' && (!html.includes('id="choices"') || !html.includes('id="stage3d"') || !html.includes('id="douon-3d"'))) {
       throw new Error(unit.source + ' に同音バースト選択肢（choices）または3D演出（stage3d / douon-3d）がありません');
+    }
+    if (unit.source === 'jinbutsu-battle.html' && (!html.includes('id="choices"') || !html.includes('id="stage3d"') || !html.includes('id="jinbutsu-3d"'))) {
+      throw new Error(unit.source + ' に人物バースト選択肢（choices）または3D演出（stage3d / jinbutsu-3d）がありません');
     }
 
     // タイトルを単元名に
