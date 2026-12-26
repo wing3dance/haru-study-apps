@@ -8,7 +8,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const VERSION = '20261226-douon3d1'; // キャッシュ回避用。更新時は全ページの ?v= と合わせて上げる
+const VERSION = '20261226-run1'; // キャッシュ回避用。更新時は全ページの ?v= と合わせて上げる
 const data = JSON.parse(readFileSync(join(root, 'scripts/units.json'), 'utf8'));
 
 // ホーム／教科ページが使う単元データ

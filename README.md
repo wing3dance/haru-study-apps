@@ -130,7 +130,7 @@ rika.html / shakai.html / kokugo.html / sansu.html
 - 差し替え時は元画像を同じ手順で圧縮し直して `assets/math-art.js` を作り直し、バージョンを上げる。
   `sansu.html` の THEMES の `art` キー（kosa/hi/hayasa/rittai/gyakusan）と対応する。
 
-## 計算バースト（20261226-douon3d1）
+## 計算バースト（20261226-run1）
 - 算数の新規単元 `sansu-battle`（計算バースト）。Roblox「九九バースト！」の仕組み
   （テンキー自力入力・制限時間・2秒以内正解でクリティカル・10問連続正解で必殺ワザ・
   レベルで制限時間短縮・ハート3つ・撃破数スコア）を中学受験の即答系
@@ -141,7 +141,10 @@ rika.html / shakai.html / kokugo.html / sansu.html
 - 間違えた問題は終了時に解説付きで一覧表示。自己ベスト（撃破数）は
   localStorage キー `haru-battle-best-v1`。学習記録は撃破数／答えた問題数で
   `assets/records.js` の `mode:"battle"` 分岐が記録する。
-- 3D演出（20261226-douon3d1）: Three.js（cdnjs r128）をCDN読み込みし、
+- 3D演出（20261226-run1）: Three.js（cdnjs r128）をCDN読み込みし、
+  主人公は待機中も止まらずステージ内を走り回り（脚・腕の振り・前傾・土煙、
+  カメラが追従）、正解で敵へ突っ込んで斬って走り抜け、必殺は走りながら
+  大回りの回転斬りで一掃する。
   神社・鳥居・桜・月夜のステージで忍者主人公が敵の大群（14体）を斬り飛ばす
   無双風演出。正解で斬撃＋敵が吹っ飛ぶ、クリティカルで金色粒子・画面シェイク・
   近くの敵も巻き込む、必殺で衝撃波＋敵一掃＋カメラズーム、間違いで敵が迫る。
@@ -149,7 +152,7 @@ rika.html / shakai.html / kokugo.html / sansu.html
   自動フォールバックする（`battle.html` の `id="battle-3d"` が本体、
   ゲーム側は `window.Battle3D` の attack/burst/hurt/setStreak/setPaused/reset を呼ぶ）。
 
-## 同音バースト（20261226-douon3d1）
+## 同音バースト（20261226-run1）
 - 国語の新規単元 `kokugo-douon-battle`（同音バースト）。計算バーストと同型の
   バトル形式（制限時間・2秒以内正解でクリティカル・10問連続正解で必殺ワザ・
   レベルで制限時間短縮・ハート3つ・撃破数スコア）で、文の空欄に合う漢字を
@@ -160,7 +163,8 @@ rika.html / shakai.html / kokugo.html / sansu.html
   `source`/`standalone`）。`node scripts/build-units.mjs` で
   `units/kokugo-douon-battle.html` が生成される。直接開くと単元ページへ
   リダイレクトする。
-- 3D演出（20261226-douon3d1）: 計算バーストと同じThree.js（cdnjs r128）無双演出を
+- 3D演出（20261226-run1）: 計算バーストと同じThree.js（cdnjs r128）無双演出を
+  （主人公が常時走り回り、正解で突っ込んで斬り、必殺は走りながら回転斬り）
   一段リアル寄りにしたもの。月明かりの影（PCFSoftシャドウ）＋石灯籠の暖色光と
   ちらつき、手続きテクスチャ（草・石畳・鳥居の木目・瓦屋根・着物柄）、
   空のグラデーションと霧、反った笠木・しめ縄・紙垂のある鳥居、本殿、
