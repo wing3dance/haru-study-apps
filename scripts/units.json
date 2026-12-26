@@ -126,6 +126,16 @@
           "name": "漢字の組み立て",
           "tab": "button.tab[data-tab=\"3\"]",
           "round": "知識・ことばの基礎"
+        },
+        {
+          "desc": "10連続で必殺ワザ",
+          "emoji": "⚔️",
+          "hash": "douon-battle",
+          "id": "kokugo-douon-battle",
+          "name": "同音バースト",
+          "source": "douon-battle.html",
+          "standalone": true,
+          "round": "知識・ことばの基礎"
         }
       ]
     },
