@@ -8,7 +8,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const VERSION = '20261226-burst1'; // キャッシュ回避用。更新時は全ページの ?v= と合わせて上げる
+const VERSION = '20261226-burst3d1'; // キャッシュ回避用。更新時は全ページの ?v= と合わせて上げる
 const data = JSON.parse(readFileSync(join(root, 'scripts/units.json'), 'utf8'));
 
 // ホーム／教科ページが使う単元データ
@@ -54,8 +54,8 @@ for (const subject of data.subjects) {
   for (const unit of subject.units) {
     // 単元専用ソース（例: 計算バースト battle.html）がある場合はそちらを使う
     let html = unit.source ? readFileSync(join(root, unit.source), 'utf8') : source;
-    if (unit.standalone && (!html.includes('id="battleKills"') || !html.includes('id="haru-input-compat"'))) {
-      throw new Error(unit.source + ' に計算バースト本体（battleKills / haru-input-compat）がありません');
+    if (unit.standalone && (!html.includes('id="battleKills"') || !html.includes('id="haru-input-compat"') || !html.includes('id="stage3d"') || !html.includes('id="battle-3d"'))) {
+      throw new Error(unit.source + ' に計算バースト本体（battleKills / haru-input-compat / stage3d / battle-3d）がありません');
     }
 
     // タイトルを単元名に
