@@ -8,7 +8,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const VERSION = '20261226-jinbutsu1'; // キャッシュ回避用。更新時は全ページの ?v= と合わせて上げる
+const VERSION = '20261226-rika1'; // キャッシュ回避用。更新時は全ページの ?v= と合わせて上げる
 const data = JSON.parse(readFileSync(join(root, 'scripts/units.json'), 'utf8'));
 
 // ホーム／教科ページが使う単元データ
@@ -65,6 +65,9 @@ for (const subject of data.subjects) {
     }
     if (unit.source === 'jinbutsu-battle.html' && (!html.includes('id="choices"') || !html.includes('id="stage3d"') || !html.includes('id="jinbutsu-3d"'))) {
       throw new Error(unit.source + ' に人物バースト選択肢（choices）または3D演出（stage3d / jinbutsu-3d）がありません');
+    }
+    if (unit.source === 'rika-battle.html' && (!html.includes('id="choices"') || !html.includes('id="keypad"') || !html.includes('id="diagram"') || !html.includes('id="stage3d"') || !html.includes('id="rika-3d"'))) {
+      throw new Error(unit.source + ' に理科バースト選択肢・テンキー・図（choices / keypad / diagram）または3D演出（stage3d / rika-3d）がありません');
     }
 
     // タイトルを単元名に

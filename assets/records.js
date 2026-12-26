@@ -43,6 +43,17 @@
   function readScore() {
     // 戻り値 {score, max, complete} / まだ何もしていないときは null
     var m, el;
+    if (cfg.mode === 'battle') {
+      var killsEl = document.getElementById('battleKills');
+      var ansEl = document.getElementById('battleAnswered');
+      var doneEl = document.getElementById('battleDone');
+      if (!killsEl || !ansEl || !doneEl) return null;
+      var answered = parseInt(ansEl.textContent, 10) || 0;
+      if (answered === 0) return null;
+      return { score: parseInt(killsEl.textContent, 10) || 0, max: answered,
+               complete: doneEl.textContent === '1',
+               run: doneEl.dataset ? doneEl.dataset.run : null };
+    }
     if (cfg.subject === 'rika') {
       el = document.querySelector('#' + cfg.panel + ' .stars');
       if (!el) return null;
@@ -66,17 +77,6 @@
       m = el.textContent.match(/(\d+)\s*\/\s*(\d+)/);
       if (!m || +m[1] === 0) return null;
       return { score: +m[1], max: +m[2], complete: +m[1] >= +m[2] };
-    }
-    if (cfg.mode === 'battle') {
-      var killsEl = document.getElementById('battleKills');
-      var ansEl = document.getElementById('battleAnswered');
-      var doneEl = document.getElementById('battleDone');
-      if (!killsEl || !ansEl || !doneEl) return null;
-      var answered = parseInt(ansEl.textContent, 10) || 0;
-      if (answered === 0) return null;
-      return { score: parseInt(killsEl.textContent, 10) || 0, max: answered,
-               complete: doneEl.textContent === '1',
-               run: doneEl.dataset ? doneEl.dataset.run : null };
     }
     if (cfg.subject === 'sansu') {
       el = document.getElementById('themeStars');
@@ -128,7 +128,7 @@
     bar.innerHTML =
       '<span id="haru-record-last"></span>' +
       '<button id="haru-record-btn" type="button">📝 きろくする</button>' +
-      '<a id="haru-record-link" href="../records.html?v=20261226-jinbutsu1#' + cfg.id + '">きろくを見る</a>' +
+      '<a id="haru-record-link" href="../records.html?v=20261226-rika1#' + cfg.id + '">きろくを見る</a>' +
       '<span id="haru-record-toast" role="status"></span>';
     document.body.appendChild(bar);
     showLast();

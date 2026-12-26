@@ -38,6 +38,16 @@ window.STUDY_SUBJECTS = [
         "panel": "panel-lon",
         "tab": "[data-panel=\"panel-lon\"]",
         "round": "予習シリーズ 5年下 第18回「太陽と地球」"
+      },
+      {
+        "desc": "方向＋暗記を即答バトル",
+        "emoji": "⚔️",
+        "hash": "battle",
+        "id": "rika-battle",
+        "name": "理科バースト",
+        "source": "rika-battle.html",
+        "standalone": true,
+        "round": "予習シリーズ 5年下 第16〜18回「電流と磁界・太陽の動き・太陽と地球」"
       }
     ]
   },
